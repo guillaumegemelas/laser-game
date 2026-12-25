@@ -11209,18 +11209,35 @@ const menuAmbient = (() => {
   return {
     start(newMode) {
       if (!canvas || !ctx) return;
-      seed(newMode);
-      if (!rafId) {
-        lastT = 0;
-        rafId = requestAnimationFrame(frame);
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
       }
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.restore();
+      items = [];
+      birds = [];
+      flashAlpha = 0;
+      seed(newMode);
+      lastT = 0;
+      rafId = requestAnimationFrame(frame);
     },
     stop() {
       if (rafId) {
         cancelAnimationFrame(rafId);
         rafId = 0;
       }
-      if (ctx) ctx.clearRect(0, 0, w, h);
+      items = [];
+      birds = [];
+      flashAlpha = 0;
+      if (ctx && canvas) {
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.restore();
+      }
     },
   };
 })();
@@ -11337,21 +11354,15 @@ function openWorldMenu() {
   playStoneClick();
   renderWorldCards();
   worldMenuOverlay.hidden = false;
-  requestAnimationFrame(() => {
-    worldMenuOverlay.classList.add('is-open');
-  });
+  worldMenuOverlay.classList.add('is-open');
 }
 
 function closeWorldMenu() {
   if (!worldMenuOverlay || worldMenuOverlay.hidden) return;
   worldMenuOverlay.classList.remove('is-open');
   menuAmbient.stop();
-  window.setTimeout(() => {
-    if (!worldMenuOverlay.classList.contains('is-open')) {
-      worldMenuOverlay.hidden = true;
-      delete worldMenuOverlay.dataset.world;
-    }
-  }, 220);
+  worldMenuOverlay.hidden = true;
+  delete worldMenuOverlay.dataset.world;
 }
 
 if (mapBtn) mapBtn.addEventListener('click', openWorldMenu);
