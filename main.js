@@ -14,7 +14,7 @@ const BOARD_EXTENT = (GRID_SIZE * TILE_SIZE) / 2 + 1.1;
 /* ==========================================================================
    Worlds Progression (4 Worlds) & localStorage Persistence
    ========================================================================== */
-const DEBUG_UNLOCK_ALL = false;
+const DEBUG_UNLOCK_ALL = true;
 const WORLD_STORAGE_KEY = 'sanctuaire_unlocked_worlds';
 const COMPLETED_LEVELS_STORAGE_KEY = 'sanctuaire_completed_levels';
 
@@ -10986,6 +10986,25 @@ const SVG_LOCK =
 const SVG_LOTUS_DIAMOND =
   '<svg class="hud-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 3 19 12 12 21 5 12 12 3"/></svg>';
 
+const WORLD_THUMBS = [
+  {
+    cls: 'thumb-m1',
+    svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c2.2 3.2 3.2 6.2 3.2 9s-1 5.2-3.2 7c-2.2-1.8-3.2-4.2-3.2-7s1-5.8 3.2-9z"/><path d="M12 19c-3.8-.6-6.8-3.2-8-6.8 3.2-.2 6 1.2 8 3.8"/><path d="M12 19c3.8-.6 6.8-3.2 8-6.8-3.2-.2-6 1.2-8 3.8"/></svg>',
+  },
+  {
+    cls: 'thumb-m2',
+    svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 20V11a6 6 0 0 1 12 0v9"/><path d="M9 20v-7a3 3 0 0 1 6 0v7"/><line x1="4" y1="20" x2="20" y2="20"/></svg>',
+  },
+  {
+    cls: 'thumb-m3',
+    svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 3 21 19 3 19 12 3"/><line x1="12" y1="3" x2="12" y2="19"/></svg>',
+  },
+  {
+    cls: 'thumb-m4',
+    svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 5 13 11 13 9 22 19 10 13 10 13 2"/></svg>',
+  },
+];
+
 let menuSelectedWorldIdx = null;
 
 function countWorldCompleted(worldIdx) {
@@ -11001,6 +11020,7 @@ function countWorldCompleted(worldIdx) {
 function renderWorldCards() {
   if (!worldCardsView || !levelGridView) return;
   menuSelectedWorldIdx = null;
+  if (worldMenuOverlay) delete worldMenuOverlay.dataset.worldTheme;
   worldMenuTitle.textContent = 'Sanctuaires';
   worldMenuSubtitle.textContent = 'Choisissez un monde pour explorer ses épreuves';
   worldMenuBack.hidden = true;
@@ -11015,6 +11035,7 @@ function renderWorldCards() {
     const completed = done >= total;
     const isCurrent = wIdx === currentWorldIndex;
     const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+    const thumb = WORLD_THUMBS[wIdx] || WORLD_THUMBS[0];
 
     const card = document.createElement('button');
     card.type = 'button';
@@ -11026,14 +11047,17 @@ function renderWorldCards() {
 
     const statusIcon = !unlocked ? SVG_LOCK : (completed ? SVG_LOTUS_DIAMOND : '');
     card.innerHTML = `
-      <div class="world-card-top">
-        <span class="world-card-name">${world.name}</span>
-        <span class="world-card-status">${done} / ${total}${statusIcon}</span>
+      <div class="world-card-info">
+        <div class="world-card-top">
+          <span class="world-card-name">${world.name}</span>
+          <span class="world-card-status">${done} / ${total}${statusIcon}</span>
+        </div>
+        <div class="world-card-mood">${WORLD_MOODS[wIdx] || ''}</div>
+        <div class="world-progress-track">
+          <div class="world-progress-fill" style="width:${pct}%"></div>
+        </div>
       </div>
-      <div class="world-card-mood">${WORLD_MOODS[wIdx] || ''}</div>
-      <div class="world-progress-track">
-        <div class="world-progress-fill" style="width:${pct}%"></div>
-      </div>
+      <div class="world-thumb ${thumb.cls}" aria-hidden="true">${thumb.svg}</div>
     `;
 
     if (unlocked) {
@@ -11050,6 +11074,7 @@ function renderLevelGrid(worldIdx) {
   const world = WORLDS[worldIdx];
   if (!world || !levelGridView || !worldCardsView) return;
   menuSelectedWorldIdx = worldIdx;
+  if (worldMenuOverlay) worldMenuOverlay.dataset.worldTheme = `m${worldIdx + 1}`;
   worldMenuTitle.textContent = world.name;
   worldMenuSubtitle.textContent = `${countWorldCompleted(worldIdx)} / ${world.levels.length} épreuves accomplies`;
   worldMenuBack.hidden = false;
