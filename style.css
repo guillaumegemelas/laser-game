@@ -226,6 +226,7 @@ body {
   gap: 8px;
   pointer-events: none;
   text-align: center;
+  margin-bottom: calc(26px + env(safe-area-inset-bottom, 0px));
 }
 
 .hud-info {
@@ -672,7 +673,7 @@ body {
 .intro-video {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   display: block;
   pointer-events: none;
 }
@@ -687,28 +688,56 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
-.intro-overlay.is-interactive .intro-hotspot {
+.intro-overlay.is-interactive .intro-hotspot,
+.intro-overlay.is-interactive .intro-action-btn {
   pointer-events: auto;
 }
 
 .intro-play-btn {
-  bottom: 14%;
+  bottom: 15%;
   left: 50%;
   transform: translateX(-50%);
   width: 58%;
   height: 10%;
 }
 
-.intro-map-btn {
-  bottom: 4.5%;
-  left: 6%;
-  width: 16%;
-  height: 8.5%;
+.intro-bottom-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(108px + env(safe-area-inset-bottom, 0px));
+  padding-left: max(20px, env(safe-area-inset-left, 0px));
+  padding-right: max(20px, env(safe-area-inset-right, 0px));
+  padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(to top, #0d121c 0%, rgba(13, 18, 28, 0.85) 55%, transparent 100%);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  pointer-events: none;
 }
 
-.intro-sound-btn {
-  bottom: 4.5%;
-  right: 6%;
-  width: 16%;
-  height: 8.5%;
+.intro-actions {
+  width: min(360px, 100%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.intro-action-btn {
+  width: 42px;
+  height: 42px;
+  background: rgba(13, 18, 28, 0.72);
+  border: 1px solid var(--bronze-border);
+  color: var(--bronze-text);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42), inset 0 1px 0 var(--bronze-glow);
+  pointer-events: none;
+}
+
+.intro-action-btn .hud-svg {
+  width: 19px;
+  height: 19px;
 }

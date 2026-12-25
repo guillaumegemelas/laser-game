@@ -10787,6 +10787,8 @@ function toggleSound() {
   const introSoundEl = document.getElementById('intro-sound-btn');
   if (introSoundEl) {
     introSoundEl.setAttribute('aria-pressed', String(soundEnabled));
+    introSoundEl.setAttribute('aria-label', soundEnabled ? 'Couper le son' : 'Activer le son');
+    introSoundEl.title = soundEnabled ? 'Son activé' : 'Son coupé';
   }
   if (soundEnabled) {
     ensureAudio();
@@ -10808,6 +10810,7 @@ soundBtn.addEventListener('click', toggleSound);
   const introVideo = document.getElementById('intro-video');
   const introPlayBtn = document.getElementById('intro-play-btn');
   const introMapBtn = document.getElementById('intro-map-btn');
+  const introSettingsBtn = document.getElementById('intro-settings-btn');
   const introSoundBtn = document.getElementById('intro-sound-btn');
   if (!introOverlay || !introVideo) return;
 
@@ -10886,6 +10889,13 @@ soundBtn.addEventListener('click', toggleSound);
     introMapBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       dismissIntroAndOpenWorlds();
+    });
+  }
+
+  if (introSettingsBtn) {
+    introSettingsBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleSound();
     });
   }
 
