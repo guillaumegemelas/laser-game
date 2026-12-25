@@ -11007,6 +11007,224 @@ const WORLD_THUMBS = [
 
 let menuSelectedWorldIdx = null;
 
+// Lightweight 2D ambient canvas behind the world/level menu (cancelled on close -> 0 GPU/CPU during 3D play)
+const menuAmbient = (() => {
+  const canvas = document.getElementById('menu-ambient');
+  const ctx = canvas ? canvas.getContext('2d') : null;
+  let rafId = 0;
+  let mode = 0; // 0 = Vue 1 twilight, 1..4 = World 1..4
+  let w = 0;
+  let h = 0;
+  let lastT = 0;
+  let items = [];
+  let birds = [];
+  let flashAlpha = 0;
+  let nextFlash = 2.8;
+
+  function resize() {
+    if (!canvas || !ctx) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    w = window.innerWidth;
+    h = window.innerHeight;
+    canvas.width = Math.max(1, Math.floor(w * dpr));
+    canvas.height = Math.max(1, Math.floor(h * dpr));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function seed(newMode) {
+    mode = newMode;
+    resize();
+    items = [];
+    birds = [];
+    flashAlpha = 0;
+    nextFlash = 2.2 + Math.random() * 3.0;
+
+    if (mode === 4) {
+      // Storm fine slanted rain streaks
+      for (let i = 0; i < 65; i++) {
+        items.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          len: 18 + Math.random() * 24,
+          vy: 420 + Math.random() * 220,
+          vx: -48 - Math.random() * 24,
+          alpha: 0.14 + Math.random() * 0.16,
+        });
+      }
+    } else if (mode === 2) {
+      // Night fireflies & warm rising embers
+      for (let i = 0; i < 34; i++) {
+        items.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: 1.4 + Math.random() * 2.2,
+          vy: -(10 + Math.random() * 18),
+          phase: Math.random() * Math.PI * 2,
+          speed: 1.6 + Math.random() * 2.0,
+        });
+      }
+    } else if (mode === 3) {
+      // Crystalline blue-white sparkles
+      for (let i = 0; i < 30; i++) {
+        items.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: 1.8 + Math.random() * 2.6,
+          vy: -(6 + Math.random() * 10),
+          phase: Math.random() * Math.PI * 2,
+          speed: 1.2 + Math.random() * 1.4,
+        });
+      }
+    } else {
+      // Mode 0 (Vue 1) & Mode 1 (World 1 twilight): floating golden motes
+      for (let i = 0; i < 28; i++) {
+        items.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: 1.2 + Math.random() * 2.0,
+          vy: -(7 + Math.random() * 12),
+          phase: Math.random() * Math.PI * 2,
+          speed: 1.1 + Math.random() * 1.3,
+        });
+      }
+      if (mode === 1) {
+        // 3 minimalist gliding bird silhouettes across the upper sky
+        for (let i = 0; i < 3; i++) {
+          birds.push({
+            x: Math.random() * w,
+            y: h * (0.08 + i * 0.055) + Math.random() * 18,
+            vx: 16 + Math.random() * 12,
+            span: 8 + Math.random() * 4,
+            phase: Math.random() * Math.PI * 2,
+          });
+        }
+      }
+    }
+  }
+
+  function frame(ts) {
+    if (!ctx) return;
+    const dt = lastT ? Math.min((ts - lastT) / 1000, 0.05) : 0.016;
+    lastT = ts;
+    const t = ts * 0.001;
+
+    ctx.clearRect(0, 0, w, h);
+
+    if (mode === 4) {
+      // Subtle atmospheric lightning flash
+      nextFlash -= dt;
+      if (nextFlash <= 0) {
+        flashAlpha = 0.14 + Math.random() * 0.12;
+        nextFlash = 3.2 + Math.random() * 4.2;
+      }
+      if (flashAlpha > 0.002) {
+        ctx.fillStyle = `rgba(195, 220, 255, ${flashAlpha.toFixed(3)})`;
+        ctx.fillRect(0, 0, w, h);
+        flashAlpha *= Math.exp(-7.5 * dt);
+      }
+      ctx.lineWidth = 1;
+      for (let i = 0; i < items.length; i++) {
+        const d = items[i];
+        d.x += d.vx * dt;
+        d.y += d.vy * dt;
+        if (d.y > h + 30 || d.x < -30) {
+          d.x = Math.random() * (w + 120);
+          d.y = -20 - Math.random() * 60;
+        }
+        ctx.strokeStyle = `rgba(182, 206, 236, ${d.alpha})`;
+        ctx.beginPath();
+        ctx.moveTo(d.x, d.y);
+        ctx.lineTo(d.x + d.vx * 0.045, d.y + d.len);
+        ctx.stroke();
+      }
+    } else if (mode === 2) {
+      for (let i = 0; i < items.length; i++) {
+        const p = items[i];
+        p.y += p.vy * dt;
+        p.x += Math.sin(t * p.speed + p.phase) * 10 * dt;
+        if (p.y < -10) {
+          p.y = h + 10;
+          p.x = Math.random() * w;
+        }
+        const a = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(t * p.speed * 1.4 + p.phase));
+        ctx.fillStyle = `rgba(248, 182, 92, ${a.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (mode === 3) {
+      for (let i = 0; i < items.length; i++) {
+        const p = items[i];
+        p.y += p.vy * dt;
+        p.x += Math.cos(t * 0.8 + p.phase) * 6 * dt;
+        if (p.y < -12) {
+          p.y = h + 12;
+          p.x = Math.random() * w;
+        }
+        const a = 0.22 + 0.52 * (0.5 + 0.5 * Math.sin(t * p.speed + p.phase));
+        ctx.fillStyle = `rgba(204, 246, 255, ${a.toFixed(3)})`;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(Math.PI / 4);
+        ctx.fillRect(-p.r * 0.7, -p.r * 0.7, p.r * 1.4, p.r * 1.4);
+        ctx.restore();
+      }
+    } else {
+      for (let i = 0; i < items.length; i++) {
+        const p = items[i];
+        p.y += p.vy * dt;
+        p.x += Math.sin(t * 0.7 + p.phase) * 7 * dt;
+        if (p.y < -10) {
+          p.y = h + 10;
+          p.x = Math.random() * w;
+        }
+        const a = 0.2 + 0.42 * (0.5 + 0.5 * Math.sin(t * p.speed + p.phase));
+        ctx.fillStyle = `rgba(236, 204, 142, ${a.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      if (mode === 1) {
+        ctx.strokeStyle = 'rgba(24, 18, 34, 0.45)';
+        ctx.lineWidth = 1.4;
+        ctx.lineCap = 'round';
+        for (let i = 0; i < birds.length; i++) {
+          const b = birds[i];
+          b.x += b.vx * dt;
+          if (b.x > w + 24) b.x = -24;
+          const flap = Math.sin(t * 3.8 + b.phase) * 3.2;
+          const by = b.y + Math.sin(t * 1.1 + b.phase) * 4;
+          ctx.beginPath();
+          ctx.moveTo(b.x - b.span, by - flap);
+          ctx.quadraticCurveTo(b.x - b.span * 0.4, by - 3.5, b.x, by);
+          ctx.quadraticCurveTo(b.x + b.span * 0.4, by - 3.5, b.x + b.span, by - flap);
+          ctx.stroke();
+        }
+      }
+    }
+
+    rafId = requestAnimationFrame(frame);
+  }
+
+  return {
+    start(newMode) {
+      if (!canvas || !ctx) return;
+      seed(newMode);
+      if (!rafId) {
+        lastT = 0;
+        rafId = requestAnimationFrame(frame);
+      }
+    },
+    stop() {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      if (ctx) ctx.clearRect(0, 0, w, h);
+    },
+  };
+})();
+
 function countWorldCompleted(worldIdx) {
   const world = WORLDS[worldIdx];
   if (!world) return 0;
@@ -11020,7 +11238,8 @@ function countWorldCompleted(worldIdx) {
 function renderWorldCards() {
   if (!worldCardsView || !levelGridView) return;
   menuSelectedWorldIdx = null;
-  if (worldMenuOverlay) delete worldMenuOverlay.dataset.worldTheme;
+  if (worldMenuOverlay) delete worldMenuOverlay.dataset.world;
+  menuAmbient.start(0);
   worldMenuTitle.textContent = 'Sanctuaires';
   worldMenuSubtitle.textContent = 'Choisissez un monde pour explorer ses épreuves';
   worldMenuBack.hidden = true;
@@ -11074,7 +11293,8 @@ function renderLevelGrid(worldIdx) {
   const world = WORLDS[worldIdx];
   if (!world || !levelGridView || !worldCardsView) return;
   menuSelectedWorldIdx = worldIdx;
-  if (worldMenuOverlay) worldMenuOverlay.dataset.worldTheme = `m${worldIdx + 1}`;
+  if (worldMenuOverlay) worldMenuOverlay.dataset.world = String(worldIdx + 1);
+  menuAmbient.start(worldIdx + 1);
   worldMenuTitle.textContent = world.name;
   worldMenuSubtitle.textContent = `${countWorldCompleted(worldIdx)} / ${world.levels.length} épreuves accomplies`;
   worldMenuBack.hidden = false;
@@ -11125,9 +11345,11 @@ function openWorldMenu() {
 function closeWorldMenu() {
   if (!worldMenuOverlay || worldMenuOverlay.hidden) return;
   worldMenuOverlay.classList.remove('is-open');
+  menuAmbient.stop();
   window.setTimeout(() => {
     if (!worldMenuOverlay.classList.contains('is-open')) {
       worldMenuOverlay.hidden = true;
+      delete worldMenuOverlay.dataset.world;
     }
   }, 220);
 }
