@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d121c" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png" />
+  <link rel="apple-touch-icon" href="./assets/icon-192.png" />
+  <title>Antigravity · Le Sanctuaire</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=4" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- Fullscreen Mobile Intro Video Splash Overlay -->
+  <div id="intro-overlay" class="intro-overlay" role="dialog" aria-modal="true" aria-label="Écran d'accueil du Sanctuaire de Jade">
+    <video id="intro-video" class="intro-video" src="./assets/intro.mp4" autoplay muted playsinline preload="auto"></video>
+    <button id="intro-play-btn" class="intro-hotspot intro-play-btn" type="button" aria-label="Jouer"></button>
+    <button id="intro-map-btn" class="intro-hotspot intro-map-btn" type="button" aria-label="Carte des mondes"></button>
+    <button id="intro-sound-btn" class="intro-hotspot intro-sound-btn" type="button" aria-label="Activer ou couper le son" aria-pressed="true"></button>
+  </div>
+
+  <div id="canvas-container" aria-label="Plateau 3D du Sanctuaire de Jade"></div>
+
+  <!-- Fixed top-level HUD layer guaranteed above WebGL canvas on Chrome Android -->
+  <div class="hud-layer">
+    <header class="hud-bar" role="region" aria-label="Contrôles du jeu">
+      <div class="level-nav">
+        <button id="map-btn" class="icon-btn map-btn" type="button" aria-label="Carte des mondes et niveaux" title="Mondes & Niveaux">
+          <svg class="hud-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7" rx="1.2" />
+            <rect x="14" y="3" width="7" height="7" rx="1.2" />
+            <rect x="3" y="14" width="7" height="7" rx="1.2" />
+            <rect x="14" y="14" width="7" height="7" rx="1.2" />
+          </svg>
+        </button>
+        <button id="prev-level-btn" class="nav-arrow" type="button" aria-label="Niveau précédent" title="Niveau précédent">
+          <svg class="hud-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+        </button>
+        <span id="level-label" class="hud-level">M1 · 1/15</span>
+        <button id="next-level-btn" class="nav-arrow" type="button" aria-label="Niveau suivant" title="Niveau suivant">
+          <svg class="hud-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="9 18 15 12 9 6" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="hud-right">
+        <div class="hud-stat" aria-label="Nombre de coups">
+          <span id="move-count" class="stat-value">0</span>
+          <span class="stat-label">coups</span>
+        </div>
+        <button id="reset-btn" class="icon-btn" type="button" aria-label="Recommencer" title="Recommencer">
+          <svg class="hud-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+            <path d="M3 3v5h5" />
+          </svg>
+        </button>
+        <button id="sound-btn" class="icon-btn" type="button" aria-label="Couper le son" aria-pressed="true" title="Son activé">
+          <span id="sound-icon" hidden></span>
+          <svg class="hud-svg icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+          </svg>
+          <svg class="hud-svg icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+            <line x1="22" y1="9" x2="16" y2="15" />
+            <line x1="16" y1="9" x2="22" y2="15" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <footer class="hud-bottom" role="region" aria-label="Informations du niveau">
+      <div id="hud-info" class="hud-info">
+        <p id="level-title" class="level-title">Éveil du Miroir</p>
+        <p id="hud-hint" class="hud-hint">Touchez un miroir pour orienter le faisceau</p>
+      </div>
+
+      <div id="victory-panel" class="victory-panel" aria-live="polite" hidden>
+        <div class="victory-msg">
+          <svg class="victory-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3c2.2 3.2 3.2 6.2 3.2 9s-1 5.2-3.2 7c-2.2-1.8-3.2-4.2-3.2-7s1-5.8 3.2-9z" />
+            <path d="M12 19c-3.8-.6-6.8-3.2-8-6.8 3.2-.2 6 1.2 8 3.8" />
+            <path d="M12 19c3.8-.6 6.8-3.2 8-6.8-3.2-.2-6 1.2-8 3.8" />
+          </svg>
+          <span id="victory-text">Lotus de cristal éveillé !</span>
+        </div>
+        <button id="next-btn" class="hud-btn hud-btn-primary" type="button">Niveau suivant →</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- World & Level Selection Overlay (Smoked Glass, 100dvh, Safe-Area) -->
+  <div id="world-menu-overlay" class="world-menu-overlay" role="dialog" aria-modal="true" aria-labelledby="world-menu-title" hidden>
+    <div class="world-menu-panel">
+      <div class="world-menu-header">
+        <button id="world-menu-back" class="icon-btn" type="button" aria-label="Retour aux mondes" title="Retour aux mondes" hidden>
+          <svg class="hud-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+        </button>
+        <div class="world-menu-heading">
+          <h2 id="world-menu-title" class="world-menu-title">Sanctuaires</h2>
+          <p id="world-menu-subtitle" class="world-menu-subtitle">Choisissez un sanctuaire</p>
+        </div>
+        <button id="world-menu-close" class="icon-btn" type="button" aria-label="Fermer" title="Fermer">
+          <svg class="hud-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <div id="world-cards-view" class="world-cards-view"></div>
+      <div id="level-grid-view" class="level-grid-view" hidden></div>
+    </div>
+  </div>
+
+  <script type="module" src="main.js?v=4"></script>
+</body>
+</html>
