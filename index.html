@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=5" />
+  <link rel="stylesheet" href="style.css?v=6" />
   <script type="importmap">
     {
       "imports": {
@@ -27,22 +27,43 @@
   <!-- Fullscreen Mobile Intro Video Splash Overlay -->
   <div id="intro-overlay" class="intro-overlay" role="dialog" aria-modal="true" aria-label="Écran d'accueil du Sanctuaire de Jade">
     <video id="intro-video" class="intro-video" src="./assets/intro.mp4" autoplay muted playsinline preload="auto"></video>
-    <button id="intro-play-btn" class="intro-hotspot intro-play-btn" type="button" aria-label="Jouer"></button>
+    <div id="intro-particles" class="intro-particles" aria-hidden="true">
+      <span class="intro-mote m1"></span>
+      <span class="intro-mote m2"></span>
+      <span class="intro-mote m3"></span>
+      <span class="intro-mote m4"></span>
+      <span class="intro-mote m5"></span>
+      <span class="intro-mote m6"></span>
+      <span class="intro-mote m7"></span>
+      <span class="intro-mote m8"></span>
+      <span class="intro-mote m9"></span>
+      <span class="intro-mote m10"></span>
+    </div>
+
+    <button id="intro-play-btn" class="intro-play-btn" type="button" aria-label="Jouer">
+      <svg class="play-diamond" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
+        <polygon points="6,1 11,6 6,11 1,6" />
+      </svg>
+      <span class="intro-play-label">JOUER</span>
+      <svg class="play-diamond" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
+        <polygon points="6,1 11,6 6,11 1,6" />
+      </svg>
+    </button>
 
     <div class="intro-bottom-bar">
       <div class="intro-actions">
+        <button id="intro-settings-btn" class="icon-btn intro-action-btn" type="button" aria-label="Paramètres" title="Paramètres">
+          <svg class="hud-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+        </button>
         <button id="intro-map-btn" class="icon-btn intro-action-btn" type="button" aria-label="Carte des mondes" title="Carte des mondes">
           <svg class="hud-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect x="3" y="3" width="7" height="7" rx="1.2" />
             <rect x="14" y="3" width="7" height="7" rx="1.2" />
             <rect x="3" y="14" width="7" height="7" rx="1.2" />
             <rect x="14" y="14" width="7" height="7" rx="1.2" />
-          </svg>
-        </button>
-        <button id="intro-settings-btn" class="icon-btn intro-action-btn" type="button" aria-label="Paramètres" title="Paramètres">
-          <svg class="hud-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="3" />
-            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
           </svg>
         </button>
         <button id="intro-sound-btn" class="icon-btn intro-action-btn" type="button" aria-label="Couper le son" aria-pressed="true" title="Son activé">
@@ -58,6 +79,35 @@
           </svg>
         </button>
       </div>
+    </div>
+  </div>
+
+  <!-- Compact Smoked-Glass Settings Panel (Sound, Haptics & Music Credits) -->
+  <div id="settings-overlay" class="world-menu-overlay settings-overlay" role="dialog" aria-modal="true" aria-labelledby="settings-title" hidden>
+    <div class="world-menu-panel settings-panel">
+      <div class="world-menu-header">
+        <div class="world-menu-heading">
+          <h2 id="settings-title" class="world-menu-title">Paramètres</h2>
+          <p class="world-menu-subtitle">Audio, retour tactile &amp; crédits</p>
+        </div>
+        <button id="settings-close" class="icon-btn" type="button" aria-label="Fermer les paramètres" title="Fermer">
+          <svg class="hud-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+      <div class="settings-list">
+        <button id="settings-sound-toggle" class="settings-row" type="button" aria-pressed="true">
+          <span class="settings-row-label">Son &amp; Musique</span>
+          <span class="settings-pill">Activé</span>
+        </button>
+        <button id="settings-haptics-toggle" class="settings-row" type="button" aria-pressed="true">
+          <span class="settings-row-label">Vibrations</span>
+          <span class="settings-pill">Activées</span>
+        </button>
+      </div>
+      <p class="settings-credits">Music by Fidel Fortune from Pixabay</p>
     </div>
   </div>
 
@@ -161,6 +211,6 @@
     </div>
   </div>
 
-  <script type="module" src="main.js?v=5"></script>
+  <script type="module" src="main.js?v=6"></script>
 </body>
 </html>

@@ -4514,8 +4514,10 @@ function ensureAudio() {
   return Boolean(audioCtx);
 }
 
+let hapticsEnabled = true;
+
 function triggerHaptic(pattern) {
-  if (!soundEnabled) return;
+  if (!soundEnabled || !hapticsEnabled) return;
   const supported = typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function';
   console.log('[Haptic]', pattern, 'supported:', Boolean(supported));
   if (supported) {
@@ -10790,6 +10792,12 @@ function toggleSound() {
     introSoundEl.setAttribute('aria-label', soundEnabled ? 'Couper le son' : 'Activer le son');
     introSoundEl.title = soundEnabled ? 'Son activé' : 'Son coupé';
   }
+  const settingsSoundEl = document.getElementById('settings-sound-toggle');
+  if (settingsSoundEl) {
+    settingsSoundEl.setAttribute('aria-pressed', String(soundEnabled));
+    const pill = settingsSoundEl.querySelector('.settings-pill');
+    if (pill) pill.textContent = soundEnabled ? 'Activé' : 'Coupé';
+  }
   if (soundEnabled) {
     ensureAudio();
     setAudioMuted(false);
@@ -10892,10 +10900,59 @@ soundBtn.addEventListener('click', toggleSound);
     });
   }
 
+  const settingsOverlay = document.getElementById('settings-overlay');
+  const settingsClose = document.getElementById('settings-close');
+  const settingsSoundToggle = document.getElementById('settings-sound-toggle');
+  const settingsHapticsToggle = document.getElementById('settings-haptics-toggle');
+
+  function openSettings() {
+    if (!settingsOverlay) return;
+    playStoneClick();
+    settingsOverlay.hidden = false;
+    requestAnimationFrame(() => settingsOverlay.classList.add('is-open'));
+  }
+
+  function closeSettings() {
+    if (!settingsOverlay || settingsOverlay.hidden) return;
+    settingsOverlay.classList.remove('is-open');
+    window.setTimeout(() => {
+      if (!settingsOverlay.classList.contains('is-open')) settingsOverlay.hidden = true;
+    }, 220);
+  }
+
   if (introSettingsBtn) {
     introSettingsBtn.addEventListener('click', (e) => {
       e.stopPropagation();
+      openSettings();
+    });
+  }
+
+  if (settingsClose) {
+    settingsClose.addEventListener('click', () => {
+      playStoneClick();
+      closeSettings();
+    });
+  }
+
+  if (settingsOverlay) {
+    settingsOverlay.addEventListener('click', (e) => {
+      if (e.target === settingsOverlay) closeSettings();
+    });
+  }
+
+  if (settingsSoundToggle) {
+    settingsSoundToggle.addEventListener('click', () => {
       toggleSound();
+    });
+  }
+
+  if (settingsHapticsToggle) {
+    settingsHapticsToggle.addEventListener('click', () => {
+      hapticsEnabled = !hapticsEnabled;
+      settingsHapticsToggle.setAttribute('aria-pressed', String(hapticsEnabled));
+      const pill = settingsHapticsToggle.querySelector('.settings-pill');
+      if (pill) pill.textContent = hapticsEnabled ? 'Activées' : 'Coupées';
+      if (hapticsEnabled) triggerHaptic(25);
     });
   }
 
