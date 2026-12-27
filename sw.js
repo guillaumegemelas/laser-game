@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sanctuaire-shell-v7';
+const CACHE_NAME = 'sanctuaire-shell-v9';
 const APP_SHELL = [
   './',
   './index.html',
@@ -7,6 +7,7 @@ const APP_SHELL = [
   './manifest.json',
   './assets/icon-192.png',
   './assets/icon-512.png',
+  './assets/tuto_crop.mp4',
 ];
 
 self.addEventListener('install', (event) => {

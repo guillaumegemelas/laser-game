@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=9" />
+  <link rel="stylesheet" href="style.css?v=11" />
   <script type="importmap">
     {
       "imports": {
@@ -199,12 +199,20 @@
           <h2 id="world-menu-title" class="world-menu-title">Sanctuaires</h2>
           <p id="world-menu-subtitle" class="world-menu-subtitle">Choisissez un sanctuaire</p>
         </div>
-        <button id="world-menu-close" class="icon-btn" type="button" aria-label="Fermer" title="Fermer">
-          <svg class="hud-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <line x1="18" y1="6" x2="6" y2="18" />
-            <line x1="6" y1="6" x2="18" y2="18" />
-          </svg>
-        </button>
+        <div class="world-menu-header-actions">
+          <button id="world-menu-help" class="icon-btn world-menu-help-btn" type="button" aria-label="Afficher le tutoriel" title="Tutoriel">
+            <svg class="hud-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+              <line x1="12" y1="17" x2="12.01" y2="17" />
+            </svg>
+          </button>
+          <button id="world-menu-close" class="icon-btn" type="button" aria-label="Fermer" title="Fermer">
+            <svg class="hud-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
       </div>
 
       <div id="world-cards-view" class="world-cards-view"></div>
@@ -212,6 +220,66 @@
     </div>
   </div>
 
-  <script type="module" src="main.js?v=9"></script>
+  <!-- Quick Onboarding / Tutorial Modal (Smoked Glass + Bronze Trim + Jade Glow) -->
+  <div id="onboarding-modal" class="onboarding-modal" role="dialog" aria-modal="true" aria-labelledby="onboarding-title" hidden>
+    <div class="onboarding-panel">
+      <div class="onboarding-header">
+        <h2 id="onboarding-title" class="onboarding-title">LE SANCTUAIRE</h2>
+        <div class="onboarding-worlds" aria-label="Les 4 mondes du Sanctuaire">
+          <span class="onboarding-world-chip">
+            <span class="onboarding-world-badge thumb-m1" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c2.2 3.2 3.2 6.2 3.2 9s-1 5.2-3.2 7c-2.2-1.8-3.2-4.2-3.2-7s1-5.8 3.2-9z"/><path d="M12 19c-3.8-.6-6.8-3.2-8-6.8 3.2-.2 6 1.2 8 3.8"/><path d="M12 19c3.8-.6 6.8-3.2 8-6.8-3.2-.2-6 1.2-8 3.8"/></svg>
+            </span>
+            <span>M1 Crépuscule</span>
+          </span>
+          <span class="onboarding-world-sep" aria-hidden="true">·</span>
+          <span class="onboarding-world-chip">
+            <span class="onboarding-world-badge thumb-m2" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20V11a6 6 0 0 1 12 0v9"/><path d="M9 20v-7a3 3 0 0 1 6 0v7"/><line x1="4" y1="20" x2="20" y2="20"/></svg>
+            </span>
+            <span>M2 Relais</span>
+          </span>
+          <span class="onboarding-world-sep" aria-hidden="true">·</span>
+          <span class="onboarding-world-chip">
+            <span class="onboarding-world-badge thumb-m3" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 3 21 19 3 19 12 3"/><line x1="12" y1="3" x2="12" y2="19"/></svg>
+            </span>
+            <span>M3 Prismes</span>
+          </span>
+          <span class="onboarding-world-sep" aria-hidden="true">·</span>
+          <span class="onboarding-world-chip">
+            <span class="onboarding-world-badge thumb-m4" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 5 13 11 13 9 22 19 10 13 10 13 2"/></svg>
+            </span>
+            <span>M4 Orage</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="onboarding-video-frame">
+        <video id="onboarding-video" class="onboarding-video" src="./assets/tuto_crop.mp4" autoplay loop muted playsinline preload="metadata"></video>
+        <div id="onboarding-caption" class="onboarding-caption" aria-live="polite">Touchez les miroirs pour guider la lumière</div>
+      </div>
+
+      <div class="onboarding-footer">
+        <button id="onboarding-explore-btn" class="onboarding-explore-btn" type="button">
+          <svg class="play-diamond" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
+            <polygon points="6,1 11,6 6,11 1,6" />
+          </svg>
+          <span>EXPLORER LES MONDES</span>
+          <svg class="play-diamond" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
+            <polygon points="6,1 11,6 6,11 1,6" />
+          </svg>
+        </button>
+
+        <label class="onboarding-dismiss-label">
+          <input id="onboarding-dont-show" class="onboarding-dismiss-checkbox" type="checkbox" checked />
+          <span>Ne plus afficher</span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="main.js?v=11"></script>
 </body>
 </html>

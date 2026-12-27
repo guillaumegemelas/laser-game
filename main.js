@@ -17,6 +17,7 @@ const BOARD_EXTENT = (GRID_SIZE * TILE_SIZE) / 2 + 1.1;
 const DEBUG_UNLOCK_ALL = true;
 const WORLD_STORAGE_KEY = 'sanctuaire_unlocked_worlds';
 const COMPLETED_LEVELS_STORAGE_KEY = 'sanctuaire_completed_levels';
+const ONBOARDING_SEEN_KEY = 'sanctuaire_onboarding_seen';
 
 function loadUnlockedWorlds() {
   try {
@@ -10843,7 +10844,7 @@ soundBtn.addEventListener('click', toggleSound);
     activateIntroControls();
   }
 
-  function dismissIntroAndOpenWorlds() {
+  function dismissIntroAndOpenWorlds(fromPlayButton = false) {
     if (introDismissed) return;
     introDismissed = true;
     if (soundEnabled) {
@@ -10856,7 +10857,11 @@ soundBtn.addEventListener('click', toggleSound);
       introVideo.pause();
       introOverlay.hidden = true;
     }, 460);
-    openWorldMenu();
+    if (fromPlayButton && !isOnboardingSeen()) {
+      openOnboardingModal({ openWorldsOnClose: true });
+    } else {
+      openWorldMenu();
+    }
   }
 
   // Keep last frame on ended and unlock transparent buttons
@@ -10889,14 +10894,14 @@ soundBtn.addEventListener('click', toggleSound);
   if (introPlayBtn) {
     introPlayBtn.addEventListener('click', (e) => {
       e.stopPropagation();
-      dismissIntroAndOpenWorlds();
+      dismissIntroAndOpenWorlds(true);
     });
   }
 
   if (introMapBtn) {
     introMapBtn.addEventListener('click', (e) => {
       e.stopPropagation();
-      dismissIntroAndOpenWorlds();
+      dismissIntroAndOpenWorlds(false);
     });
   }
 
@@ -11373,9 +11378,143 @@ if (worldMenuOverlay) {
     if (e.target === worldMenuOverlay) closeWorldMenu();
   });
 }
+
+/* ==========================================================================
+   Onboarding / Quick Tutorial Modal (#onboarding-modal)
+   ========================================================================== */
+const onboardingModal = document.getElementById('onboarding-modal');
+const onboardingVideo = document.getElementById('onboarding-video');
+const onboardingCaption = document.getElementById('onboarding-caption');
+const onboardingExploreBtn = document.getElementById('onboarding-explore-btn');
+const onboardingDontShow = document.getElementById('onboarding-dont-show');
+const worldMenuHelpBtn = document.getElementById('world-menu-help');
+let onboardingOpenWorldsOnClose = false;
+
+function isOnboardingSeen() {
+  try {
+    return window.localStorage.getItem(ONBOARDING_SEEN_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function setOnboardingSeen(seen) {
+  try {
+    if (seen) {
+      window.localStorage.setItem(ONBOARDING_SEEN_KEY, '1');
+    } else {
+      window.localStorage.removeItem(ONBOARDING_SEEN_KEY);
+    }
+  } catch {
+    // Ignore storage quota / private mode errors
+  }
+}
+
+function updateOnboardingCaption(currentTime) {
+  if (!onboardingCaption) return;
+  const t = Number.isFinite(currentTime) ? currentTime : 0;
+  let nextText;
+  if (t < 7) {
+    nextText = 'Touchez les miroirs pour guider la lumière';
+  } else if (t < 14) {
+    nextText = 'Utilisez les prismes et les relais';
+  } else {
+    nextText = 'Déplacez les blocs · 4 mondes à explorer';
+  }
+  if (onboardingCaption.textContent !== nextText) {
+    onboardingCaption.textContent = nextText;
+  }
+}
+
+function openOnboardingModal({ openWorldsOnClose = false } = {}) {
+  if (!onboardingModal) {
+    if (openWorldsOnClose) openWorldMenu();
+    return;
+  }
+  onboardingOpenWorldsOnClose = openWorldsOnClose;
+  if (onboardingDontShow) {
+    onboardingDontShow.checked = openWorldsOnClose ? true : isOnboardingSeen();
+  }
+  updateOnboardingCaption(0);
+  onboardingModal.hidden = false;
+  requestAnimationFrame(() => onboardingModal.classList.add('is-open'));
+  if (onboardingVideo) {
+    try {
+      onboardingVideo.currentTime = 0;
+    } catch {
+      // Ignore seek before metadata is loaded
+    }
+    const p = onboardingVideo.play();
+    if (p && typeof p.catch === 'function') p.catch(() => {});
+  }
+}
+
+function closeOnboardingModal() {
+  if (!onboardingModal || onboardingModal.hidden) return;
+  if (onboardingDontShow) {
+    setOnboardingSeen(onboardingDontShow.checked);
+  }
+  if (onboardingVideo) {
+    onboardingVideo.pause();
+  }
+  onboardingModal.classList.remove('is-open');
+  const shouldOpenWorlds = onboardingOpenWorldsOnClose;
+  onboardingOpenWorldsOnClose = false;
+  window.setTimeout(() => {
+    if (!onboardingModal.classList.contains('is-open')) {
+      onboardingModal.hidden = true;
+    }
+  }, 240);
+  if (shouldOpenWorlds || (worldMenuOverlay && worldMenuOverlay.hidden)) {
+    openWorldMenu();
+  }
+}
+
+if (onboardingVideo) {
+  if (onboardingModal && onboardingModal.hidden) {
+    onboardingVideo.pause();
+  }
+  onboardingVideo.addEventListener('timeupdate', () => {
+    updateOnboardingCaption(onboardingVideo.currentTime);
+  });
+}
+
+if (onboardingDontShow) {
+  onboardingDontShow.addEventListener('change', () => {
+    setOnboardingSeen(onboardingDontShow.checked);
+  });
+}
+
+if (onboardingExploreBtn) {
+  onboardingExploreBtn.addEventListener('click', () => {
+    playStoneClick();
+    closeOnboardingModal();
+  });
+}
+
+if (onboardingModal) {
+  onboardingModal.addEventListener('click', (e) => {
+    if (e.target === onboardingModal) {
+      playStoneClick();
+      closeOnboardingModal();
+    }
+  });
+}
+
+if (worldMenuHelpBtn) {
+  worldMenuHelpBtn.addEventListener('click', () => {
+    playStoneClick();
+    openOnboardingModal({ openWorldsOnClose: false });
+  });
+}
+
 window.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && worldMenuOverlay && !worldMenuOverlay.hidden) {
-    closeWorldMenu();
+  if (e.key === 'Escape') {
+    if (onboardingModal && !onboardingModal.hidden) {
+      closeOnboardingModal();
+    } else if (worldMenuOverlay && !worldMenuOverlay.hidden) {
+      closeWorldMenu();
+    }
   }
 });
 
