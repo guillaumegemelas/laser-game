@@ -8,8 +8,9 @@ import { RoundedBoxGeometry } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/e
 const GRID_SIZE = 6;
 const TILE_SIZE = 1.15;
 const BEAM_Y = 0.54;
-const MAX_BOUNCES = 28;
+const MAX_BOUNCES = 44;
 const BOARD_EXTENT = (GRID_SIZE * TILE_SIZE) / 2 + 1.1;
+const ROOM_B_OFFSET_X = 16;
 
 /* ==========================================================================
    Worlds Progression (4 Worlds) & localStorage Persistence
@@ -586,74 +587,36 @@ const WORLDS = [
         ]
       },
       {
-        "name": "Le Cœur du Sanctuaire",
-        "hint": "Six miroirs et un cercle de stèles protègent le lotus",
-        "emitter": {
-          "col": 0,
-          "row": 0,
-          "dirX": 0,
-          "dirZ": 1
-        },
-        "lotus": {
-          "col": 4,
-          "row": 3
-        },
-        "mirrors": [
+        "name": "Les Chambres Jumelles",
+        "hint": "Allumez le portail-relais de la Salle 1 pour ouvrir la Salle 2",
+        "rooms": [
           {
-            "col": 0,
-            "row": 4,
-            "initialStep": 2
+            "emitter": { "col": 0, "row": 1, "dirX": 1, "dirZ": 0 },
+            "portalOut": { "col": 5, "row": 4, "type": "portalOut" },
+            "mirrors": [
+              { "col": 3, "row": 1, "initialStep": 0 },
+              { "col": 3, "row": 4, "initialStep": 2 },
+              { "col": 1, "row": 4, "initialStep": 1 }
+            ],
+            "obstacles": [
+              { "col": 4, "row": 1, "height": 1.45, "type": "stele" },
+              { "col": 2, "row": 3, "height": 1.3, "type": "pillar" },
+              { "col": 4, "row": 3, "height": 1.25, "type": "pillar" }
+            ]
           },
           {
-            "col": 2,
-            "row": 4,
-            "initialStep": 1
-          },
-          {
-            "col": 2,
-            "row": 1,
-            "initialStep": 3
-          },
-          {
-            "col": 5,
-            "row": 1,
-            "initialStep": 0
-          },
-          {
-            "col": 5,
-            "row": 5,
-            "initialStep": 2
-          },
-          {
-            "col": 4,
-            "row": 5,
-            "initialStep": 2
-          }
-        ],
-        "obstacles": [
-          {
-            "col": 4,
-            "row": 2,
-            "height": 1.5,
-            "type": "pillar"
-          },
-          {
-            "col": 3,
-            "row": 2,
-            "height": 1.4,
-            "type": "stele"
-          },
-          {
-            "col": 3,
-            "row": 4,
-            "height": 1.35,
-            "type": "stele"
-          },
-          {
-            "col": 1,
-            "row": 2,
-            "height": 1.2,
-            "type": "pillar"
+            "portalIn": { "col": 0, "row": 4, "dirX": 1, "dirZ": 0, "type": "portalIn" },
+            "lotus": { "col": 5, "row": 4 },
+            "mirrors": [
+              { "col": 2, "row": 4, "initialStep": 1 },
+              { "col": 2, "row": 1, "initialStep": 3 },
+              { "col": 5, "row": 1, "initialStep": 0 }
+            ],
+            "obstacles": [
+              { "col": 3, "row": 4, "height": 1.5, "type": "stele" },
+              { "col": 4, "row": 2, "height": 1.35, "type": "pillar" },
+              { "col": 1, "row": 2, "height": 1.2, "type": "pillar" }
+            ]
           }
         ]
       },
@@ -945,85 +908,422 @@ const WORLDS = [
         ]
       },
       {
-        "name": "L'Éveil du Totem",
-        "hint": "Ultime épreuve du Sanctuaire : faites parcourir tout le temple au faisceau !",
-        "emitter": {
-          "col": 0,
-          "row": 0,
-          "dirX": 1,
-          "dirZ": 0
-        },
-        "lotus": {
-          "col": 3,
-          "row": 3
-        },
+        "name": "Le Passage du Quartz",
+        "hint": "Illuminez les quartz de la Salle 1 avant d'activer le relais vers la Salle 2",
+        "rooms": [
+          {
+            "emitter": { "col": 0, "row": 0, "dirX": 1, "dirZ": 0 },
+            "portalOut": { "col": 5, "row": 2, "type": "portalOut" },
+            "quartzes": [
+              { "col": 2, "row": 0 },
+              { "col": 4, "row": 3 }
+            ],
+            "mirrors": [
+              { "col": 4, "row": 0, "initialStep": 0 },
+              { "col": 4, "row": 5, "initialStep": 1 },
+              { "col": 1, "row": 5, "initialStep": 2 },
+              { "col": 1, "row": 2, "initialStep": 3 }
+            ],
+            "obstacles": [
+              { "col": 2, "row": 1, "height": 1.45, "type": "stele" },
+              { "col": 3, "row": 4, "height": 1.35, "type": "pillar" },
+              { "col": 5, "row": 4, "height": 1.3, "type": "pillar" },
+              { "col": 0, "row": 3, "height": 1.4, "type": "stele" }
+            ]
+          },
+          {
+            "portalIn": { "col": 0, "row": 2, "dirX": 1, "dirZ": 0, "type": "portalIn" },
+            "lotus": { "col": 2, "row": 1 },
+            "mirrors": [
+              { "col": 3, "row": 2, "initialStep": 0 },
+              { "col": 3, "row": 5, "initialStep": 2 },
+              { "col": 5, "row": 5, "initialStep": 1 },
+              { "col": 5, "row": 1, "initialStep": 0 }
+            ],
+            "obstacles": [
+              { "col": 4, "row": 2, "height": 1.45, "type": "stele" },
+              { "col": 4, "row": 3, "height": 1.35, "type": "pillar" },
+              { "col": 1, "row": 4, "height": 1.25, "type": "pillar" },
+              { "col": 2, "row": 3, "height": 1.4, "type": "stele" }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Le Parvis d'Ocre",
+        "hint": "Contournez le parvis par le nord pour traverser les colonnes",
+        "emitter": { "col": 0, "row": 5, "dirX": 0, "dirZ": -1 },
+        "lotus": { "col": 5, "row": 2 },
+        "mirrors": [
+          { "col": 0, "row": 1, "initialStep": 3 },
+          { "col": 4, "row": 1, "initialStep": 0 },
+          { "col": 4, "row": 4, "initialStep": 1 },
+          { "col": 2, "row": 4, "initialStep": 2 },
+          { "col": 2, "row": 2, "initialStep": 3 }
+        ],
+        "obstacles": [
+          { "col": 1, "row": 3, "height": 1.4, "type": "stele" },
+          { "col": 3, "row": 3, "height": 1.45, "type": "pillar" },
+          { "col": 5, "row": 4, "height": 1.3, "type": "pillar" }
+        ]
+      },
+      {
+        "name": "Les Colonnes Jumelles",
+        "hint": "Longez la bordure est puis repliez le faisceau vers le cœur",
+        "emitter": { "col": 1, "row": 0, "dirX": 1, "dirZ": 0 },
+        "lotus": { "col": 3, "row": 2 },
+        "mirrors": [
+          { "col": 5, "row": 0, "initialStep": 0 },
+          { "col": 5, "row": 4, "initialStep": 1 },
+          { "col": 1, "row": 4, "initialStep": 2 },
+          { "col": 1, "row": 2, "initialStep": 3 },
+          { "col": 3, "row": 5, "initialStep": 0 }
+        ],
+        "obstacles": [
+          { "col": 3, "row": 1, "height": 1.45, "type": "stele" },
+          { "col": 2, "row": 3, "height": 1.35, "type": "pillar" },
+          { "col": 4, "row": 3, "height": 1.35, "type": "pillar" }
+        ]
+      },
+      {
+        "name": "Détour du Midi",
+        "hint": "Descendez plein sud avant de remonter derrière les stèles",
+        "emitter": { "col": 5, "row": 1, "dirX": 0, "dirZ": 1 },
+        "lotus": { "col": 1, "row": 1 },
+        "mirrors": [
+          { "col": 5, "row": 5, "initialStep": 1 },
+          { "col": 2, "row": 5, "initialStep": 2 },
+          { "col": 2, "row": 2, "initialStep": 0 },
+          { "col": 0, "row": 2, "initialStep": 3 },
+          { "col": 0, "row": 1, "initialStep": 3 }
+        ],
+        "obstacles": [
+          { "col": 3, "row": 1, "height": 1.5, "type": "stele" },
+          { "col": 4, "row": 3, "height": 1.35, "type": "pillar" },
+          { "col": 1, "row": 4, "height": 1.3, "type": "stele" }
+        ]
+      },
+      {
+        "name": "Sanctuaire Intérieur",
+        "hint": "Éveillez les deux quartz en chemin vers le lotus central",
+        "emitter": { "col": 0, "row": 3, "dirX": 1, "dirZ": 0 },
+        "lotus": { "col": 3, "row": 3 },
         "quartzes": [
+          { "col": 3, "row": 0 },
+          { "col": 5, "row": 2 }
+        ],
+        "mirrors": [
+          { "col": 1, "row": 3, "initialStep": 1 },
+          { "col": 1, "row": 0, "initialStep": 3 },
+          { "col": 5, "row": 0, "initialStep": 0 },
+          { "col": 5, "row": 5, "initialStep": 1 },
+          { "col": 3, "row": 5, "initialStep": 2 }
+        ],
+        "obstacles": [
+          { "col": 2, "row": 3, "height": 1.5, "type": "stele" },
+          { "col": 3, "row": 2, "height": 1.4, "type": "pillar" },
+          { "col": 4, "row": 3, "height": 1.35, "type": "stele" }
+        ]
+      },
+      {
+        "name": "Le Pont de Lumière",
+        "hint": "Traversez le quartz de la Salle 1 pour projeter le faisceau dans la Salle 2",
+        "rooms": [
+          {
+            "emitter": { "col": 0, "row": 5, "dirX": 0, "dirZ": -1 },
+            "portalOut": { "col": 5, "row": 3, "type": "portalOut" },
+            "quartzes": [
+              { "col": 1, "row": 0 }
+            ],
+            "mirrors": [
+              { "col": 0, "row": 0, "initialStep": 3 },
+              { "col": 3, "row": 0, "initialStep": 0 },
+              { "col": 3, "row": 3, "initialStep": 2 },
+              { "col": 5, "row": 0, "initialStep": 2 }
+            ],
+            "obstacles": [
+              { "col": 1, "row": 3, "height": 1.45, "type": "stele" },
+              { "col": 2, "row": 2, "height": 1.35, "type": "pillar" },
+              { "col": 4, "row": 1, "height": 1.3, "type": "pillar" },
+              { "col": 2, "row": 5, "height": 1.4, "type": "stele" }
+            ]
+          },
+          {
+            "portalIn": { "col": 0, "row": 3, "dirX": 1, "dirZ": 0, "type": "portalIn" },
+            "lotus": { "col": 2, "row": 2 },
+            "mirrors": [
+              { "col": 1, "row": 3, "initialStep": 1 },
+              { "col": 1, "row": 0, "initialStep": 3 },
+              { "col": 4, "row": 0, "initialStep": 0 },
+              { "col": 4, "row": 5, "initialStep": 1 },
+              { "col": 2, "row": 5, "initialStep": 2 }
+            ],
+            "obstacles": [
+              { "col": 0, "row": 1, "height": 1.45, "type": "stele" },
+              { "col": 3, "row": 2, "height": 1.35, "type": "pillar" },
+              { "col": 3, "row": 4, "height": 1.3, "type": "pillar" },
+              { "col": 5, "row": 2, "height": 1.4, "type": "stele" }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "L'Arche de Grès",
+        "hint": "Faites le tour de l'arche centrale par le sud-ouest",
+        "emitter": { "col": 4, "row": 0, "dirX": 0, "dirZ": 1 },
+        "lotus": { "col": 2, "row": 0 },
+        "mirrors": [
+          { "col": 4, "row": 4, "initialStep": 1 },
+          { "col": 0, "row": 4, "initialStep": 2 },
+          { "col": 0, "row": 2, "initialStep": 3 },
+          { "col": 2, "row": 2, "initialStep": 1 },
+          { "col": 5, "row": 2, "initialStep": 0 }
+        ],
+        "obstacles": [
+          { "col": 3, "row": 1, "height": 1.45, "type": "stele" },
+          { "col": 3, "row": 3, "height": 1.4, "type": "pillar" },
+          { "col": 1, "row": 1, "height": 1.35, "type": "pillar" }
+        ]
+      },
+      {
+        "name": "Reflets Croisés",
+        "hint": "Croisez deux fois votre propre trajectoire pour atteindre le lotus",
+        "emitter": { "col": 0, "row": 2, "dirX": 1, "dirZ": 0 },
+        "lotus": { "col": 4, "row": 0 },
+        "mirrors": [
+          { "col": 5, "row": 2, "initialStep": 0 },
+          { "col": 5, "row": 5, "initialStep": 1 },
+          { "col": 2, "row": 5, "initialStep": 2 },
+          { "col": 2, "row": 0, "initialStep": 3 },
+          { "col": 0, "row": 4, "initialStep": 2 }
+        ],
+        "obstacles": [
+          { "col": 3, "row": 1, "height": 1.45, "type": "stele" },
+          { "col": 3, "row": 3, "height": 1.4, "type": "pillar" },
+          { "col": 1, "row": 1, "height": 1.3, "type": "pillar" },
+          { "col": 4, "row": 4, "height": 1.35, "type": "stele" }
+        ]
+      },
+      {
+        "name": "Les Trois Gardiens",
+        "hint": "Un trio de quartz veille sur l'allée extérieure",
+        "emitter": { "col": 5, "row": 5, "dirX": 0, "dirZ": -1 },
+        "lotus": { "col": 3, "row": 2 },
+        "quartzes": [
+          { "col": 5, "row": 2 },
           { "col": 2, "row": 0 },
+          { "col": 0, "row": 3 }
+        ],
+        "mirrors": [
+          { "col": 5, "row": 0, "initialStep": 0 },
+          { "col": 0, "row": 0, "initialStep": 3 },
+          { "col": 0, "row": 4, "initialStep": 2 },
+          { "col": 3, "row": 4, "initialStep": 1 }
+        ],
+        "obstacles": [
+          { "col": 4, "row": 2, "height": 1.5, "type": "stele" },
+          { "col": 2, "row": 2, "height": 1.4, "type": "pillar" },
+          { "col": 3, "row": 1, "height": 1.35, "type": "stele" }
+        ]
+      },
+      {
+        "name": "Le Cloître Caché",
+        "hint": "Contournez les remparts intérieurs par une double boucle",
+        "emitter": { "col": 0, "row": 0, "dirX": 0, "dirZ": 1 },
+        "lotus": { "col": 3, "row": 1 },
+        "mirrors": [
+          { "col": 0, "row": 5, "initialStep": 2 },
+          { "col": 4, "row": 5, "initialStep": 1 },
+          { "col": 4, "row": 3, "initialStep": 0 },
+          { "col": 2, "row": 3, "initialStep": 2 },
+          { "col": 2, "row": 1, "initialStep": 3 },
+          { "col": 5, "row": 1, "initialStep": 0 }
+        ],
+        "obstacles": [
+          { "col": 1, "row": 2, "height": 1.45, "type": "stele" },
+          { "col": 3, "row": 2, "height": 1.4, "type": "pillar" },
+          { "col": 3, "row": 4, "height": 1.35, "type": "pillar" },
+          { "col": 4, "row": 0, "height": 1.4, "type": "stele" }
+        ]
+      },
+      {
+        "name": "Les Salles du Crépuscule",
+        "hint": "Allumez les quartz dans les deux salles pour réveiller le lotus",
+        "rooms": [
+          {
+            "emitter": { "col": 5, "row": 5, "dirX": -1, "dirZ": 0 },
+            "portalOut": { "col": 5, "row": 3, "type": "portalOut" },
+            "quartzes": [
+              { "col": 3, "row": 5 },
+              { "col": 1, "row": 3 }
+            ],
+            "mirrors": [
+              { "col": 1, "row": 5, "initialStep": 2 },
+              { "col": 1, "row": 1, "initialStep": 3 },
+              { "col": 4, "row": 1, "initialStep": 0 },
+              { "col": 4, "row": 3, "initialStep": 2 },
+              { "col": 3, "row": 2, "initialStep": 3 }
+            ],
+            "obstacles": [
+              { "col": 3, "row": 3, "height": 1.5, "type": "stele" },
+              { "col": 2, "row": 2, "height": 1.35, "type": "pillar" },
+              { "col": 5, "row": 1, "height": 1.3, "type": "pillar" },
+              { "col": 2, "row": 4, "height": 1.4, "type": "stele" }
+            ]
+          },
+          {
+            "portalIn": { "col": 0, "row": 3, "dirX": 1, "dirZ": 0, "type": "portalIn" },
+            "lotus": { "col": 1, "row": 2 },
+            "quartzes": [
+              { "col": 5, "row": 2 }
+            ],
+            "mirrors": [
+              { "col": 2, "row": 3, "initialStep": 0 },
+              { "col": 2, "row": 5, "initialStep": 2 },
+              { "col": 5, "row": 5, "initialStep": 1 },
+              { "col": 5, "row": 0, "initialStep": 0 },
+              { "col": 1, "row": 0, "initialStep": 3 }
+            ],
+            "obstacles": [
+              { "col": 3, "row": 3, "height": 1.45, "type": "stele" },
+              { "col": 3, "row": 1, "height": 1.35, "type": "pillar" },
+              { "col": 4, "row": 4, "height": 1.3, "type": "pillar" },
+              { "col": 0, "row": 1, "height": 1.4, "type": "stele" }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "La Voie d'Or",
+        "hint": "Serpentez entre les stèles sans toucher les miroirs leurres",
+        "emitter": { "col": 0, "row": 4, "dirX": 1, "dirZ": 0 },
+        "lotus": { "col": 5, "row": 1 },
+        "mirrors": [
+          { "col": 2, "row": 4, "initialStep": 1 },
+          { "col": 2, "row": 0, "initialStep": 3 },
+          { "col": 4, "row": 0, "initialStep": 0 },
+          { "col": 4, "row": 3, "initialStep": 2 },
+          { "col": 5, "row": 3, "initialStep": 1 },
+          { "col": 0, "row": 1, "initialStep": 3 }
+        ],
+        "obstacles": [
+          { "col": 3, "row": 4, "height": 1.45, "type": "stele" },
+          { "col": 3, "row": 2, "height": 1.4, "type": "pillar" },
+          { "col": 1, "row": 2, "height": 1.35, "type": "pillar" },
+          { "col": 5, "row": 4, "height": 1.3, "type": "stele" }
+        ]
+      },
+      {
+        "name": "Spirale du Soir",
+        "hint": "Enroulez le faisceau autour du cœur du temple",
+        "emitter": { "col": 5, "row": 0, "dirX": -1, "dirZ": 0 },
+        "lotus": { "col": 3, "row": 3 },
+        "mirrors": [
+          { "col": 0, "row": 0, "initialStep": 3 },
+          { "col": 0, "row": 5, "initialStep": 2 },
+          { "col": 5, "row": 5, "initialStep": 1 },
+          { "col": 5, "row": 2, "initialStep": 0 },
+          { "col": 2, "row": 2, "initialStep": 3 },
+          { "col": 2, "row": 3, "initialStep": 2 }
+        ],
+        "obstacles": [
+          { "col": 3, "row": 1, "height": 1.5, "type": "stele" },
+          { "col": 1, "row": 3, "height": 1.4, "type": "pillar" },
+          { "col": 4, "row": 3, "height": 1.4, "type": "stele" },
+          { "col": 3, "row": 4, "height": 1.35, "type": "pillar" }
+        ]
+      },
+      {
+        "name": "L'Autel Brisé",
+        "hint": "Un double virage au nord ouvre la voie vers les quartz",
+        "emitter": { "col": 2, "row": 5, "dirX": 0, "dirZ": -1 },
+        "lotus": { "col": 0, "row": 3 },
+        "quartzes": [
+          { "col": 4, "row": 1 },
+          { "col": 4, "row": 4 }
+        ],
+        "mirrors": [
+          { "col": 2, "row": 1, "initialStep": 3 },
+          { "col": 5, "row": 1, "initialStep": 0 },
+          { "col": 5, "row": 4, "initialStep": 1 },
+          { "col": 1, "row": 4, "initialStep": 2 },
+          { "col": 1, "row": 3, "initialStep": 0 }
+        ],
+        "obstacles": [
+          { "col": 3, "row": 3, "height": 1.5, "type": "stele" },
+          { "col": 1, "row": 2, "height": 1.4, "type": "pillar" },
+          { "col": 3, "row": 0, "height": 1.35, "type": "pillar" }
+        ]
+      },
+      {
+        "name": "Antichambre du Totem",
+        "hint": "Dernier sanctuaire simple avant l'épreuve finale à double salle",
+        "emitter": { "col": 0, "row": 2, "dirX": 1, "dirZ": 0 },
+        "lotus": { "col": 4, "row": 3 },
+        "quartzes": [
+          { "col": 3, "row": 0 },
           { "col": 5, "row": 2 },
           { "col": 2, "row": 5 }
         ],
         "mirrors": [
-          {
-            "col": 5,
-            "row": 0,
-            "initialStep": 3
-          },
-          {
-            "col": 5,
-            "row": 5,
-            "initialStep": 0
-          },
-          {
-            "col": 0,
-            "row": 5,
-            "initialStep": 1
-          },
-          {
-            "col": 0,
-            "row": 2,
-            "initialStep": 2
-          },
-          {
-            "col": 3,
-            "row": 2,
-            "initialStep": 0
-          },
-          {
-            "col": 1,
-            "row": 1,
-            "initialStep": 2
-          }
+          { "col": 1, "row": 2, "initialStep": 1 },
+          { "col": 1, "row": 0, "initialStep": 3 },
+          { "col": 5, "row": 0, "initialStep": 0 },
+          { "col": 5, "row": 5, "initialStep": 1 },
+          { "col": 1, "row": 5, "initialStep": 2 },
+          { "col": 1, "row": 3, "initialStep": 3 }
         ],
         "obstacles": [
+          { "col": 2, "row": 2, "height": 1.5, "type": "stele" },
+          { "col": 3, "row": 2, "height": 1.45, "type": "pillar" },
+          { "col": 4, "row": 1, "height": 1.4, "type": "stele" },
+          { "col": 3, "row": 4, "height": 1.35, "type": "pillar" }
+        ]
+      },
+      {
+        "name": "L'Éveil du Totem",
+        "hint": "Ultime épreuve du Sanctuaire : illuminez les 3 quartz puis éveillez le Totem en Salle 2 !",
+        "rooms": [
           {
-            "col": 0,
-            "row": 1,
-            "height": 1.45,
-            "type": "stele"
+            "emitter": { "col": 0, "row": 0, "dirX": 1, "dirZ": 0 },
+            "portalOut": { "col": 5, "row": 2, "type": "portalOut" },
+            "quartzes": [
+              { "col": 2, "row": 0 },
+              { "col": 4, "row": 3 },
+              { "col": 2, "row": 5 }
+            ],
+            "mirrors": [
+              { "col": 4, "row": 0, "initialStep": 0 },
+              { "col": 4, "row": 5, "initialStep": 1 },
+              { "col": 0, "row": 5, "initialStep": 2 },
+              { "col": 0, "row": 2, "initialStep": 3 },
+              { "col": 2, "row": 3, "initialStep": 0 }
+            ],
+            "obstacles": [
+              { "col": 1, "row": 1, "height": 1.45, "type": "stele" },
+              { "col": 3, "row": 1, "height": 1.45, "type": "pillar" },
+              { "col": 1, "row": 4, "height": 1.4, "type": "pillar" },
+              { "col": 5, "row": 4, "height": 1.45, "type": "stele" }
+            ]
           },
           {
-            "col": 2,
-            "row": 1,
-            "height": 1.45,
-            "type": "stele"
-          },
-          {
-            "col": 4,
-            "row": 2,
-            "height": 1.5,
-            "type": "pillar"
-          },
-          {
-            "col": 4,
-            "row": 3,
-            "height": 1.4,
-            "type": "stele"
-          },
-          {
-            "col": 2,
-            "row": 3,
-            "height": 1.35,
-            "type": "pillar"
+            "portalIn": { "col": 0, "row": 2, "dirX": 1, "dirZ": 0, "type": "portalIn" },
+            "lotus": { "col": 3, "row": 3 },
+            "mirrors": [
+              { "col": 2, "row": 2, "initialStep": 1 },
+              { "col": 2, "row": 0, "initialStep": 3 },
+              { "col": 5, "row": 0, "initialStep": 0 },
+              { "col": 5, "row": 5, "initialStep": 1 },
+              { "col": 1, "row": 5, "initialStep": 2 },
+              { "col": 1, "row": 3, "initialStep": 3 }
+            ],
+            "obstacles": [
+              { "col": 3, "row": 2, "height": 1.5, "type": "stele" },
+              { "col": 4, "row": 2, "height": 1.45, "type": "pillar" },
+              { "col": 3, "row": 4, "height": 1.4, "type": "stele" },
+              { "col": 4, "row": 4, "height": 1.35, "type": "pillar" },
+              { "col": 0, "row": 4, "height": 1.4, "type": "stele" }
+            ]
           }
         ]
       }
@@ -3495,9 +3795,9 @@ function getCurrentLevels() {
   return WORLDS[currentWorldIndex].levels;
 }
 
-function gridToWorld(col, row) {
+function gridToWorld(col, row, roomIndex = 0) {
   return {
-    x: (col - (GRID_SIZE - 1) / 2) * TILE_SIZE,
+    x: (col - (GRID_SIZE - 1) / 2) * TILE_SIZE + (roomIndex === 1 ? ROOM_B_OFFSET_X : 0),
     z: (row - (GRID_SIZE - 1) / 2) * TILE_SIZE,
   };
 }
@@ -3514,6 +3814,10 @@ function easeOutBack(t) {
 
 function easeOutCubic(t) {
   return 1 - Math.pow(1 - t, 3);
+}
+
+function easeInOutCubic(t) {
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 }
 
 /* ==========================================================================
@@ -4724,6 +5028,34 @@ function playQuartzSynergyChord() {
   });
 }
 
+function playPortalRelayChime() {
+  triggerHaptic([35, 45, 65]);
+  if (!ensureAudio()) return;
+  const now = audioCtx.currentTime;
+  const notes = [392.0, 587.33, 783.99]; // G4 - D5 - G5 resonant relay fifth
+  const lp = audioCtx.createBiquadFilter();
+  lp.type = 'lowpass';
+  lp.frequency.setValueAtTime(1900, now);
+  lp.frequency.exponentialRampToValueAtTime(680, now + 1.45);
+  lp.connect(dryBus);
+  lp.connect(wetBus);
+
+  notes.forEach((f, idx) => {
+    const t = now + idx * 0.065;
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(f, t);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(0.052 - idx * 0.008, t + 0.04);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 1.35);
+    osc.connect(g);
+    g.connect(lp);
+    osc.start(t);
+    osc.stop(t + 1.4);
+  });
+}
+
 function playAwakeningMelody() {
   triggerHaptic([50, 60, 60, 70, 120]);
   if (!ensureAudio()) return;
@@ -4953,6 +5285,80 @@ const worldMenuTitle = document.getElementById('world-menu-title');
 const worldMenuSubtitle = document.getElementById('world-menu-subtitle');
 const worldCardsView = document.getElementById('world-cards-view');
 const levelGridView = document.getElementById('level-grid-view');
+const roomSwitcherEl = document.getElementById('room-switcher');
+const roomBtn1 = document.getElementById('room-btn-1');
+const roomBtn2 = document.getElementById('room-btn-2');
+
+const dualRoomState = {
+  enabled: false,
+  activeRoom: 0,
+  roomBUnlocked: false,
+  roomBBeamActive: false,
+  roomBEverIgnited: false,
+  camX: 0,
+  portalOutHoldTimer: 0,
+  relayOut: null,
+  relayIn: null,
+  transition: {
+    active: false,
+    phase: 'idle', // 'glow' | 'pan'
+    elapsed: 0,
+    glowDuration: 0.35,
+    panDuration: 1.2,
+    fromX: 0,
+    toX: 0,
+    targetRoom: 0,
+    autoIgniteRoomB: false,
+  },
+};
+
+function updateRoomSwitcherUI() {
+  if (!roomSwitcherEl || !roomBtn1 || !roomBtn2) return;
+  const visible = dualRoomState.enabled && dualRoomState.roomBUnlocked;
+  roomSwitcherEl.hidden = !visible;
+  if (!visible) return;
+  const isRoomA = dualRoomState.activeRoom === 0;
+  roomBtn1.classList.toggle('is-active', isRoomA);
+  roomBtn1.setAttribute('aria-pressed', String(isRoomA));
+  roomBtn2.classList.toggle('is-active', !isRoomA);
+  roomBtn2.setAttribute('aria-pressed', String(!isRoomA));
+}
+
+function startRoomCameraPan(targetRoom, duration = 0.85, autoIgniteRoomB = false) {
+  const tr = dualRoomState.transition;
+  tr.active = true;
+  tr.phase = 'pan';
+  tr.elapsed = 0;
+  tr.panDuration = duration;
+  tr.fromX = dualRoomState.camX;
+  tr.toX = targetRoom === 1 ? ROOM_B_OFFSET_X : 0;
+  tr.targetRoom = targetRoom;
+  tr.autoIgniteRoomB = autoIgniteRoomB;
+  dualRoomState.activeRoom = targetRoom;
+  updateRoomSwitcherUI();
+}
+
+if (roomBtn1) {
+  roomBtn1.addEventListener('click', () => {
+    if (!dualRoomState.enabled || !dualRoomState.roomBUnlocked) return;
+    if (dualRoomState.transition.active && dualRoomState.transition.autoIgniteRoomB) return;
+    if (dualRoomState.activeRoom === 0 && !dualRoomState.transition.active) return;
+    playStoneClick();
+    triggerHaptic(18);
+    startRoomCameraPan(0, 0.85, false);
+  });
+}
+
+if (roomBtn2) {
+  roomBtn2.addEventListener('click', () => {
+    if (!dualRoomState.enabled || !dualRoomState.roomBUnlocked) return;
+    if (dualRoomState.transition.active && dualRoomState.transition.autoIgniteRoomB) return;
+    if (dualRoomState.activeRoom === 1 && !dualRoomState.transition.active) return;
+    playStoneClick();
+    triggerHaptic(18);
+    startRoomCameraPan(1, 0.85, false);
+  });
+}
 
 const scene = new THREE.Scene();
 scene.background = createSkyGradientTexture();
@@ -4991,16 +5397,25 @@ const cameraParallax = {
 
 const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 95);
 
+let sunLightRef = null;
+
 function updateCameraPosition(azimuthOffset, elevationOffset) {
   const az = BASE_AZIMUTH + azimuthOffset;
   const el = BASE_ELEVATION + elevationOffset;
   const cosEl = Math.cos(el);
+  const panX = dualRoomState.camX;
   camera.position.set(
-    Math.sin(az) * cosEl * CAMERA_RADIUS,
+    panX + Math.sin(az) * cosEl * CAMERA_RADIUS,
     Math.sin(el) * CAMERA_RADIUS,
     Math.cos(az) * cosEl * CAMERA_RADIUS
   );
+  LOOK_TARGET.x = panX;
   camera.lookAt(LOOK_TARGET);
+  if (sunLightRef) {
+    sunLightRef.position.set(14.5 + panX, 7.2, -7.8);
+    sunLightRef.target.position.set(panX, 0, 0);
+    sunLightRef.target.updateMatrixWorld();
+  }
 }
 
 function updateCameraFrustum() {
@@ -5044,6 +5459,8 @@ sunLight.shadow.camera.bottom = -shadowBound;
 sunLight.shadow.bias = -0.0005;
 sunLight.shadow.normalBias = 0.03;
 scene.add(sunLight);
+scene.add(sunLight.target);
+sunLightRef = sunLight;
 
 // Single PointLight in the scene: activates only on the Crystal Lotus
 const lotusLight = new THREE.PointLight(0x4affdf, 0, 5.0, 2);
@@ -6154,6 +6571,10 @@ const invisibleHitMat = new THREE.MeshBasicMaterial({ visible: false });
    ========================================================================== */
 const boardGroup = new THREE.Group();
 scene.add(boardGroup);
+const boardGroupB = new THREE.Group();
+boardGroupB.position.x = ROOM_B_OFFSET_X;
+boardGroupB.visible = false;
+scene.add(boardGroupB);
 
 const floatingDecor = [];
 const goldenDust = [];
@@ -6161,11 +6582,12 @@ const windSwayItems = [];
 const templeSnakes = [];
 const basinButterflies = [];
 const boardTiles = Array.from({ length: GRID_SIZE }, () => new Array(GRID_SIZE).fill(null));
+const boardTilesB = Array.from({ length: GRID_SIZE }, () => new Array(GRID_SIZE).fill(null));
 let templeBackdropGroup = null;
 let waterSurfaceMesh = null;
 let waterRippleRing = null;
 
-function buildFloatingBoard() {
+function buildFloatingBoard(targetGroup = boardGroup, targetTiles = boardTiles, tileSeed = 512) {
   const totalSpan = GRID_SIZE * TILE_SIZE;
 
   // Tier 1: Upper carved sandstone cornice
@@ -6182,7 +6604,7 @@ function buildFloatingBoard() {
   cornice.receiveShadow = true;
   cornice.castShadow = true;
   addOutline(cornice, 30);
-  boardGroup.add(cornice);
+  targetGroup.add(cornice);
 
   // Jade architectural trim band
   const inlay = new THREE.Mesh(
@@ -6190,7 +6612,7 @@ function buildFloatingBoard() {
     materials.jadeTrim
   );
   inlay.position.y = -0.11;
-  boardGroup.add(inlay);
+  targetGroup.add(inlay);
 
   // Protruding carved stone dentils / corbels around the cornice edges
   const corbelGeo = new THREE.BoxGeometry(0.42, 0.24, 0.22);
@@ -6199,12 +6621,12 @@ function buildFloatingBoard() {
     const offset = i * 1.32;
     const cFront = new THREE.Mesh(corbelGeo, materials.stoneDark);
     cFront.position.set(offset, -0.34, halfCorbel);
-    boardGroup.add(cFront);
+    targetGroup.add(cFront);
 
     const cRight = new THREE.Mesh(corbelGeo, materials.stoneDark);
     cRight.rotation.y = Math.PI / 2;
     cRight.position.set(halfCorbel, -0.34, offset);
-    boardGroup.add(cRight);
+    targetGroup.add(cRight);
   }
 
   // Tier 2: Sloped trapezoidal retaining bastion walls (battered sandstone base)
@@ -6224,7 +6646,7 @@ function buildFloatingBoard() {
   bastion.receiveShadow = true;
   bastion.castShadow = true;
   addOutline(bastion, 28);
-  boardGroup.add(bastion);
+  targetGroup.add(bastion);
 
   // Tier 3: Lower stone ledge & deep faceted rocky cliff underside
   const lowerLedgeGeo = applyWorldBoxUVs(
@@ -6238,7 +6660,7 @@ function buildFloatingBoard() {
   const lowerLedge = new THREE.Mesh(lowerLedgeGeo, materials.vertexPainted);
   lowerLedge.position.y = -1.46;
   addOutline(lowerLedge, 30);
-  boardGroup.add(lowerLedge);
+  targetGroup.add(lowerLedge);
 
   // Organic layered craggy rock cliff underside (replaces simple geometric cone)
   const underMainGeo = applyWorldBoxUVs(
@@ -6253,7 +6675,7 @@ function buildFloatingBoard() {
   underMain.position.set(0, -2.35, 0);
   underMain.scale.set(1.25, 0.72, 1.2);
   underMain.rotation.set(0.18, Math.PI / 5, -0.14);
-  boardGroup.add(underMain);
+  targetGroup.add(underMain);
 
   const underSubGeo = applyWorldBoxUVs(
     applyVerticalGradient(
@@ -6277,7 +6699,7 @@ function buildFloatingBoard() {
     chunk.position.set(x, y, z);
     chunk.scale.set(sx, sy, sz);
     chunk.rotation.set(x * 0.7, y * 0.9, z * 0.6);
-    boardGroup.add(chunk);
+    targetGroup.add(chunk);
   });
 
   // Stone stairs descending from front-left (+Z) and front-right (+X) edges to break square shape
@@ -6347,7 +6769,7 @@ function buildFloatingBoard() {
       g.add(bal);
     });
 
-    boardGroup.add(g);
+    targetGroup.add(g);
   }
 
   addStoneStaircase(0.0, stairEdge, 0);              // Front-left (+Z) grand steps
@@ -6368,7 +6790,7 @@ function buildFloatingBoard() {
     root.position.set(x, y, z);
     root.scale.set(1, scaleY, 1);
     root.rotation.set(rx, x * 1.4, rz);
-    boardGroup.add(root);
+    targetGroup.add(root);
   });
 
   // Recessed warm sand-brown joint bed for fine, natural stone seams between tiles
@@ -6378,13 +6800,13 @@ function buildFloatingBoard() {
   );
   groutBed.position.y = -0.056;
   groutBed.receiveShadow = true;
-  boardGroup.add(groutBed);
+  targetGroup.add(groutBed);
 
   // 6x6 cohesive ancient temple stone pavement (fine joints + subtle per-tile patina variation)
   const tileGeo = createBeveledTileGeometry(TILE_SIZE - 0.034, 0.17, TILE_SIZE - 0.034);
   const jadeFrameGeo = new THREE.BoxGeometry(TILE_SIZE - 0.22, 0.018, TILE_SIZE - 0.22);
   const jadeInlayGeo = new THREE.BoxGeometry(TILE_SIZE - 0.3, 0.025, TILE_SIZE - 0.3);
-  const tileRand = createSeededRandom(512);
+  const tileRand = createSeededRandom(tileSeed);
 
   for (let row = 0; row < GRID_SIZE; row++) {
     for (let col = 0; col < GRID_SIZE; col++) {
@@ -6423,8 +6845,8 @@ function buildFloatingBoard() {
       }
 
       tile.receiveShadow = true;
-      boardGroup.add(tile);
-      boardTiles[row][col] = tile;
+      targetGroup.add(tile);
+      targetTiles[row][col] = tile;
 
       // Ancient matte celadon-jade slab inlaid in a soft weathered stone frame
       const isCentralJade = (col === 2 || col === 3) && (row === 2 || row === 3);
@@ -6435,14 +6857,14 @@ function buildFloatingBoard() {
         jFrame.rotation.x = tile.rotation.x;
         jFrame.rotation.z = tile.rotation.z;
         jFrame.receiveShadow = true;
-        boardGroup.add(jFrame);
+        targetGroup.add(jFrame);
 
         const jTile = new THREE.Mesh(jadeInlayGeo, materials.jadeTile);
         jTile.position.set(x, 0.006 + yOffset, z);
         jTile.rotation.x = tile.rotation.x;
         jTile.rotation.z = tile.rotation.z;
         jTile.receiveShadow = true;
-        boardGroup.add(jTile);
+        targetGroup.add(jTile);
       }
     }
   }
@@ -7955,8 +8377,8 @@ let quartzSynergyEnergy = 0;
 let quartzLitSoundState = [false, false, false];
 let quartzSynergySoundPlayed = false;
 
-function createQuartzEntity(cfg) {
-  const pos = gridToWorld(cfg.col, cfg.row);
+function createQuartzEntity(cfg, roomIndex = 0) {
+  const pos = gridToWorld(cfg.col, cfg.row, roomIndex);
   const group = new THREE.Group();
   group.position.set(pos.x, 0, pos.z);
 
@@ -8037,6 +8459,7 @@ function createQuartzEntity(cfg) {
     row: cfg.row,
     x: pos.x,
     z: pos.z,
+    roomIndex,
     group,
     crystalGroup,
     mat,
@@ -8051,8 +8474,8 @@ function createQuartzEntity(cfg) {
   return qObj;
 }
 
-function createSplitterEntity(cfg) {
-  const pos = gridToWorld(cfg.col, cfg.row);
+function createSplitterEntity(cfg, roomIndex = 0) {
+  const pos = gridToWorld(cfg.col, cfg.row, roomIndex);
   const group = new THREE.Group();
   group.position.set(pos.x, 0, pos.z);
 
@@ -8139,6 +8562,7 @@ function createSplitterEntity(cfg) {
     row: cfg.row,
     x: pos.x,
     z: pos.z,
+    roomIndex,
     radius: 0.34,
     group,
     crystalGroup,
@@ -8154,8 +8578,8 @@ const PORTAL_STYLES = {
   B: { veil: 0xe88b3a, glow: 0xffb878, core: 0xfff2d6, tex: portalVortexTexB }, // Amber / coral
 };
 
-function createPortalEntity(cfg) {
-  const pos = gridToWorld(cfg.col, cfg.row);
+function createPortalEntity(cfg, roomIndex = 0) {
+  const pos = gridToWorld(cfg.col, cfg.row, roomIndex);
   const style = PORTAL_STYLES[cfg.id] || PORTAL_STYLES.A;
   const group = new THREE.Group();
   group.position.set(pos.x, 0, pos.z);
@@ -8258,6 +8682,7 @@ function createPortalEntity(cfg) {
     row: cfg.row,
     x: pos.x,
     z: pos.z,
+    roomIndex,
     radius: 0.34,
     group,
     archGroup,
@@ -8274,8 +8699,159 @@ function createPortalEntity(cfg) {
   return portalObj;
 }
 
-function createMirrorEntity(cfg, index) {
-  const pos = gridToWorld(cfg.col, cfg.row);
+function createRoomRelayEntity(cfg, roomIndex = 0) {
+  const pos = gridToWorld(cfg.col, cfg.row, roomIndex);
+  const isOut = cfg.type === 'portalOut';
+  const group = new THREE.Group();
+  group.position.set(pos.x, 0, pos.z);
+
+  // Carved octagonal stone dais
+  const plinth = new THREE.Mesh(sharedGeos.portalPlinth, materials.vertexPainted);
+  plinth.position.y = 0.06;
+  plinth.scale.set(1.08, 1.2, 1.08);
+  plinth.castShadow = true;
+  plinth.receiveShadow = true;
+  addOutline(plinth, 24);
+  group.add(plinth);
+
+  const floorRing = new THREE.Mesh(sharedGeos.portalFloorRing, materials.snakeGold);
+  floorRing.rotation.x = Math.PI / 2;
+  floorRing.position.y = 0.125;
+  group.add(floorRing);
+
+  // Sculpted bronze relay arch / statue frame
+  const statueGroup = new THREE.Group();
+  if (!isOut) {
+    const dirAngle = Math.atan2(cfg.dirX || 1, cfg.dirZ || 0);
+    statueGroup.rotation.y = dirAngle;
+  } else {
+    statueGroup.rotation.y = Math.PI / 2;
+  }
+  group.add(statueGroup);
+
+  [-0.34, 0.34].forEach((px) => {
+    const post = new THREE.Mesh(sharedGeos.portalPillar, materials.bronzeDark);
+    post.position.set(px, 0.38, 0);
+    post.scale.set(1.05, 1.12, 1.05);
+    post.castShadow = true;
+    statueGroup.add(post);
+
+    const gem = new THREE.Mesh(sharedGeos.mirrorPivotPin, materials.snakeGold);
+    gem.position.set(px * 1.12, 0.56, 0);
+    statueGroup.add(gem);
+  });
+
+  const outerArch = new THREE.Mesh(sharedGeos.mirrorRing, materials.bronze);
+  outerArch.position.set(0, 0.56, 0);
+  outerArch.scale.set(1.05, 1.12, 0.9);
+  outerArch.castShadow = true;
+  statueGroup.add(outerArch);
+
+  const innerArch = new THREE.Mesh(sharedGeos.mirrorInnerRing, materials.snakeGold);
+  innerArch.position.set(0, 0.56, 0.01);
+  innerArch.scale.set(1.05, 1.12, 1);
+  statueGroup.add(innerArch);
+
+  const finial = new THREE.Mesh(sharedGeos.mirrorFinial, materials.snakeGold);
+  finial.position.set(0, 1.02, 0);
+  finial.scale.set(0.95, 1.35, 0.95);
+  statueGroup.add(finial);
+
+  // For portalIn, add a directional bronze emitter nozzle pointing in (dirX, dirZ)
+  if (!isOut) {
+    const nozzle = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.11, 0.16, 0.34, 8),
+      materials.bronze
+    );
+    nozzle.rotation.x = Math.PI / 2;
+    nozzle.position.set(0, BEAM_Y, 0.24);
+    nozzle.castShadow = true;
+    statueGroup.add(nozzle);
+  }
+
+  // Luminous jade-gold crystal core suspended in the arch
+  const coreMat = new THREE.MeshStandardMaterial({
+    color: isOut ? 0x6efce0 : 0xffd98a,
+    emissive: isOut ? 0x2de8bf : 0xffb238,
+    emissiveIntensity: 0.45,
+    roughness: 0.18,
+    metalness: 0.15,
+  });
+  const crystal = new THREE.Mesh(new THREE.OctahedronGeometry(0.16, 0), coreMat);
+  crystal.position.set(0, BEAM_Y, isOut ? 0 : 0.42);
+  statueGroup.add(crystal);
+
+  // Glowing halo sprite at beam height
+  const haloMat = new THREE.SpriteMaterial({
+    map: isOut ? radialGlowTex : warmGlowTex,
+    color: isOut ? 0x64ffe0 : 0xffcc66,
+    transparent: true,
+    opacity: 0.35,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+  });
+  const halo = new THREE.Sprite(haloMat);
+  halo.position.set(0, BEAM_Y, isOut ? 0 : 0.42);
+  halo.scale.set(0.68, 0.68, 1);
+  statueGroup.add(halo);
+
+  // Floor radial glow disc
+  const floorGlowMat = new THREE.MeshBasicMaterial({
+    map: isOut ? radialGlowTex : warmGlowTex,
+    color: isOut ? 0x4affdf : 0xffbe55,
+    transparent: true,
+    opacity: 0.26,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+  });
+  const floorGlow = new THREE.Mesh(sharedGeos.portalDisc, floorGlowMat);
+  floorGlow.rotation.x = -Math.PI / 2;
+  floorGlow.position.y = 0.032;
+  group.add(floorGlow);
+
+  // Expanding activation shockwave ring
+  const shockMat = new THREE.MeshBasicMaterial({
+    map: shockwaveTex,
+    color: isOut ? 0x7affea : 0xffd87a,
+    transparent: true,
+    opacity: 0,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+  });
+  const shockMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.1), shockMat);
+  shockMesh.rotation.x = -Math.PI / 2;
+  shockMesh.position.y = 0.045;
+  shockMesh.visible = false;
+  group.add(shockMesh);
+
+  levelEntitiesGroup.add(group);
+
+  return {
+    type: cfg.type,
+    col: cfg.col,
+    row: cfg.row,
+    x: pos.x,
+    z: pos.z,
+    dirX: cfg.dirX || 0,
+    dirZ: cfg.dirZ || 0,
+    roomIndex,
+    radius: 0.36,
+    group,
+    statueGroup,
+    crystal,
+    coreMat,
+    halo,
+    haloMat,
+    floorGlowMat,
+    shock: { mesh: shockMesh, mat: shockMat, active: false, progress: 0 },
+    isLit: false,
+    energy: 0,
+  };
+}
+
+function createMirrorEntity(cfg, index, roomIndex = 0) {
+  const pos = gridToWorld(cfg.col, cfg.row, roomIndex);
   const root = new THREE.Group();
   root.position.set(pos.x, 0, pos.z);
 
@@ -8379,7 +8955,7 @@ function createMirrorEntity(cfg, index) {
   let railCells = null;
   let railIndex = 0;
   if (Array.isArray(cfg.rail) && cfg.rail.length >= 2) {
-    railCells = cfg.rail.map(([c, r]) => ({ col: c, row: r, ...gridToWorld(c, r) }));
+    railCells = cfg.rail.map(([c, r]) => ({ col: c, row: r, ...gridToWorld(c, r, roomIndex) }));
     railIndex = Math.max(0, Math.min(railCells.length - 1, cfg.railIndex ?? 0));
     const startCell = railCells[0];
     const endCell = railCells[railCells.length - 1];
@@ -8435,6 +9011,7 @@ function createMirrorEntity(cfg, index) {
     row: startPos.row,
     x: startPos.x,
     z: startPos.z,
+    roomIndex,
     initialStep: cfg.initialStep,
     targetStep: cfg.initialStep,
     currentAngle: initialAngle,
@@ -8462,8 +9039,8 @@ function createMirrorEntity(cfg, index) {
   };
 }
 
-function createPressurePlateEntity(cfg) {
-  const pos = gridToWorld(cfg.col, cfg.row);
+function createPressurePlateEntity(cfg, roomIndex = 0) {
+  const pos = gridToWorld(cfg.col, cfg.row, roomIndex);
   const group = new THREE.Group();
   group.position.set(pos.x, 0, pos.z);
 
@@ -8503,7 +9080,7 @@ function createPressurePlateEntity(cfg) {
   const linkedPillars = [];
   const linkMats = [];
   (cfg.pillars || []).forEach((pCfg) => {
-    const pPos = gridToWorld(pCfg.col, pCfg.row);
+    const pPos = gridToWorld(pCfg.col, pCfg.row, roomIndex);
 
     // Floor glowing rune line connecting plate to pillar
     const dx = pPos.x - pos.x;
@@ -8550,7 +9127,7 @@ function createPressurePlateEntity(cfg) {
 
     levelEntitiesGroup.add(pillarGroup);
 
-    const obsRef = { x: pPos.x, z: pPos.z, radius: 0.42, active: true };
+    const obsRef = { x: pPos.x, z: pPos.z, radius: 0.42, active: true, roomIndex };
     obstacles.push(obsRef);
 
     linkedPillars.push({
@@ -8566,6 +9143,7 @@ function createPressurePlateEntity(cfg) {
     row: cfg.row,
     x: pos.x,
     z: pos.z,
+    roomIndex,
     group,
     slabGroup,
     runeMat,
@@ -8579,8 +9157,8 @@ function createPressurePlateEntity(cfg) {
   return plateObj;
 }
 
-function createObstaclePillar(cfg) {
-  const pos = gridToWorld(cfg.col, cfg.row);
+function createObstaclePillar(cfg, roomIndex = 0) {
+  const pos = gridToWorld(cfg.col, cfg.row, roomIndex);
   // Calibrated low height (~0.85–0.95) strictly above BEAM_Y (0.54) so obstacles
   // clearly block the laser without ever hiding entities behind them in isometric view
   const rawH = cfg.height || 1.3;
@@ -8739,7 +9317,7 @@ function createObstaclePillar(cfg) {
   }
 
   levelEntitiesGroup.add(group);
-  obstacles.push({ x: pos.x, z: pos.z, radius: 0.42 });
+  obstacles.push({ x: pos.x, z: pos.z, radius: 0.42, roomIndex });
   return group;
 }
 
@@ -8856,10 +9434,10 @@ function intersectCircle(ox, oz, dx, dz, cx, cz, radius) {
   return t > 0.03 ? t : null;
 }
 
-function intersectBounds(ox, oz, dx, dz, extent) {
+function intersectBounds(ox, oz, dx, dz, extent, centerX = 0) {
   let tMin = Infinity;
   if (Math.abs(dx) > 1e-6) {
-    const tx = ((dx > 0 ? extent : -extent) - ox) / dx;
+    const tx = ((dx > 0 ? centerX + extent : centerX - extent) - ox) / dx;
     if (tx > 0.01 && tx < tMin) tMin = tx;
   }
   if (Math.abs(dz) > 1e-6) {
@@ -8888,6 +9466,8 @@ function updateLaser() {
   for (let i = 0; i < pressurePlates.length; i++) {
     pressurePlates[i].hitByLaser = false;
   }
+  if (dualRoomState.relayOut) dualRoomState.relayOut.isLit = false;
+  if (dualRoomState.relayIn) dualRoomState.relayIn.isLit = Boolean(dualRoomState.roomBBeamActive);
 
   rayQueue.length = 0;
   rayQueue.push({
@@ -8896,10 +9476,26 @@ function updateLaser() {
     dx: emitterPos.dirX,
     dz: emitterPos.dirZ,
     depth: 0,
+    roomIndex: 0,
     ignorePortal: null,
     ignoreSplitter: null,
     portalTraversals: 0,
   });
+
+  if (dualRoomState.enabled && dualRoomState.roomBBeamActive && dualRoomState.relayIn) {
+    const rIn = dualRoomState.relayIn;
+    rayQueue.push({
+      ox: rIn.x + rIn.dirX * 0.44,
+      oz: rIn.z + rIn.dirZ * 0.44,
+      dx: rIn.dirX,
+      dz: rIn.dirZ,
+      depth: 0,
+      roomIndex: 1,
+      ignorePortal: null,
+      ignoreSplitter: null,
+      portalTraversals: 0,
+    });
+  }
 
   const MIRROR_HALF_WIDTH = 0.44;
   const EPS = 0.035;
@@ -8909,8 +9505,9 @@ function updateLaser() {
     const ray = rayQueue[qIdx++];
     if (ray.depth >= 16) continue;
 
-    const { ox, oz, dx, dz } = ray;
-    let bestT = intersectBounds(ox, oz, dx, dz, BOARD_EXTENT);
+    const { ox, oz, dx, dz, roomIndex } = ray;
+    const roomCenterX = roomIndex === 1 ? ROOM_B_OFFSET_X : 0;
+    let bestT = intersectBounds(ox, oz, dx, dz, BOARD_EXTENT, roomCenterX);
     let hitType = 'bounds';
     let hitMirror = null;
     let hitPortal = null;
@@ -8922,6 +9519,7 @@ function updateLaser() {
 
     // 1. Mirrors
     for (const m of mirrors) {
+      if (m.roomIndex !== roomIndex) continue;
       const nx = Math.sin(m.currentAngle);
       const nz = Math.cos(m.currentAngle);
       const denom = dx * nx + dz * nz;
@@ -8948,7 +9546,7 @@ function updateLaser() {
 
     // 2. Blocking stone pillars & steles
     for (const obs of obstacles) {
-      if (obs.active === false) continue;
+      if (obs.active === false || obs.roomIndex !== roomIndex) continue;
       const tObs = intersectCircle(ox, oz, dx, dz, obs.x, obs.z, obs.radius);
       if (tObs !== null && tObs < bestT) {
         bestT = tObs;
@@ -8958,7 +9556,7 @@ function updateLaser() {
 
     // 3. Teleportation portals
     for (const p of portals) {
-      if (p === ray.ignorePortal) continue;
+      if (p === ray.ignorePortal || p.roomIndex !== roomIndex) continue;
       const tPort = intersectCircle(ox, oz, dx, dz, p.x, p.z, p.radius);
       if (tPort !== null && tPort < bestT) {
         bestT = tPort;
@@ -8969,7 +9567,7 @@ function updateLaser() {
 
     // 4. Quartz prism splitters
     for (const sp of splitters) {
-      if (sp === ray.ignoreSplitter) continue;
+      if (sp === ray.ignoreSplitter || sp.roomIndex !== roomIndex) continue;
       const tSplit = intersectCircle(ox, oz, dx, dz, sp.x, sp.z, sp.radius);
       if (tSplit !== null && tSplit < bestT) {
         bestT = tSplit;
@@ -8980,6 +9578,7 @@ function updateLaser() {
 
     // 5. All active Crystal Lotuses
     for (const l of activeLotuses) {
+      if ((l.roomIndex || 0) !== roomIndex) continue;
       const tLotus = intersectCircle(ox, oz, dx, dz, l.x, l.z, 0.36);
       if (tLotus !== null && tLotus < bestT) {
         bestT = tLotus;
@@ -8988,12 +9587,30 @@ function updateLaser() {
       }
     }
 
-    // 6. Emitter body on subsequent rays
+    // 5b. Room A exit relay portal (portalOut)
+    if (dualRoomState.enabled && roomIndex === 0 && dualRoomState.relayOut) {
+      const rOut = dualRoomState.relayOut;
+      const tRelay = intersectCircle(ox, oz, dx, dz, rOut.x, rOut.z, rOut.radius);
+      if (tRelay !== null && tRelay < bestT) {
+        bestT = tRelay;
+        hitType = 'relayOut';
+      }
+    }
+
+    // 6. Emitter body (or Room B portalIn body) on subsequent rays
     if (ray.depth > 0) {
-      const tEmit = intersectCircle(ox, oz, dx, dz, emitterPos.x, emitterPos.z, 0.38);
-      if (tEmit !== null && tEmit < bestT) {
-        bestT = tEmit;
-        hitType = 'emitter';
+      if (roomIndex === 0) {
+        const tEmit = intersectCircle(ox, oz, dx, dz, emitterPos.x, emitterPos.z, 0.38);
+        if (tEmit !== null && tEmit < bestT) {
+          bestT = tEmit;
+          hitType = 'emitter';
+        }
+      } else if (dualRoomState.relayIn) {
+        const tIn = intersectCircle(ox, oz, dx, dz, dualRoomState.relayIn.x, dualRoomState.relayIn.z, 0.38);
+        if (tIn !== null && tIn < bestT) {
+          bestT = tIn;
+          hitType = 'emitter';
+        }
       }
     }
 
@@ -9004,6 +9621,10 @@ function updateLaser() {
       ex = hitLotus.x;
       ez = hitLotus.z;
       hitLotus.isLit = true;
+    } else if (hitType === 'relayOut' && dualRoomState.relayOut) {
+      ex = dualRoomState.relayOut.x;
+      ez = dualRoomState.relayOut.z;
+      dualRoomState.relayOut.isLit = true;
     } else if (hitType === 'portal' && hitPortal) {
       ex = hitPortal.x;
       ez = hitPortal.z;
@@ -9028,7 +9649,7 @@ function updateLaser() {
         const invDistSq = 1 / (dist * dist);
         for (let qi = 0; qi < quartzes.length; qi++) {
           const q = quartzes[qi];
-          if (q.isLit) continue;
+          if (q.isLit || q.roomIndex !== roomIndex) continue;
           const tProj = THREE.MathUtils.clamp(((q.x - ox) * vx + (q.z - oz) * vz) * invDistSq, 0, 1);
           const px = ox + vx * tProj;
           const pz = oz + vz * tProj;
@@ -9043,7 +9664,7 @@ function updateLaser() {
         const invDistSq = 1 / (dist * dist);
         for (let pi = 0; pi < pressurePlates.length; pi++) {
           const pp = pressurePlates[pi];
-          if (pp.hitByLaser) continue;
+          if (pp.hitByLaser || pp.roomIndex !== roomIndex) continue;
           const tProj = THREE.MathUtils.clamp(((pp.x - ox) * vx + (pp.z - oz) * vz) * invDistSq, 0, 1);
           const px = ox + vx * tProj;
           const pz = oz + vz * tProj;
@@ -9058,6 +9679,7 @@ function updateLaser() {
       const isStrong =
         hitType === 'mirror-front' ||
         hitType === 'lotus' ||
+        hitType === 'relayOut' ||
         hitType === 'portal' ||
         hitType === 'splitter';
       if (flareCount < flarePool.length) {
@@ -9070,6 +9692,7 @@ function updateLaser() {
 
       if (
         hitType !== 'lotus' &&
+        hitType !== 'relayOut' &&
         hitType !== 'portal' &&
         hitType !== 'splitter' &&
         glowCount < groundGlowPool.length
@@ -9097,6 +9720,7 @@ function updateLaser() {
         dx: ndx,
         dz: ndz,
         depth: ray.depth + 1,
+        roomIndex,
         ignorePortal: null,
         ignoreSplitter: null,
         portalTraversals: ray.portalTraversals,
@@ -9105,7 +9729,7 @@ function updateLaser() {
       const beamAngle = Math.atan2(dx, dz);
       hitPortal.targetAngle = beamAngle;
       hitPortal.hitByLaser = true;
-      const twin = portals.find((p) => p.id === hitPortal.id && p !== hitPortal);
+      const twin = portals.find((p) => p.id === hitPortal.id && p.roomIndex === roomIndex && p !== hitPortal);
       if (twin) {
         twin.targetAngle = beamAngle;
         twin.hitByLaser = true;
@@ -9122,6 +9746,7 @@ function updateLaser() {
           dx,
           dz,
           depth: ray.depth + 1,
+          roomIndex,
           ignorePortal: twin,
           ignoreSplitter: null,
           portalTraversals: ray.portalTraversals + 1,
@@ -9135,6 +9760,7 @@ function updateLaser() {
         dx: -dz,
         dz: dx,
         depth: ray.depth + 1,
+        roomIndex,
         ignorePortal: null,
         ignoreSplitter: hitSplitter,
         portalTraversals: ray.portalTraversals,
@@ -9145,6 +9771,7 @@ function updateLaser() {
         dx: dz,
         dz: -dx,
         depth: ray.depth + 1,
+        roomIndex,
         ignorePortal: null,
         ignoreSplitter: hitSplitter,
         portalTraversals: ray.portalTraversals,
@@ -9300,7 +9927,9 @@ function playTotemFinale() {
   if (totemFinale.active || totemFinale.completed || activeLotuses.length === 0) return;
   const primaryLotus = activeLotuses[0];
   const lvl = getCurrentLevels()[currentLevelIndex];
-  const lSpec = (lvl.lotuses && lvl.lotuses[0]) || lvl.lotus;
+  const lotusOwner = Array.isArray(lvl.rooms) && lvl.rooms.length === 2 ? lvl.rooms[1] : lvl;
+  const lSpec = (lotusOwner.lotuses && lotusOwner.lotuses[0]) || lotusOwner.lotus;
+  const tilesGrid = (dualRoomState.enabled && primaryLotus.roomIndex === 1) ? boardTilesB : boardTiles;
 
   totemFinale.active = true;
   totemFinale.elapsed = 0;
@@ -9309,8 +9938,8 @@ function playTotemFinale() {
   totemFinale.rootGroup.visible = true;
 
   // Hide the intact tile beneath the lotus and place the two sliding half-tiles
-  if (lSpec && boardTiles[lSpec.row] && boardTiles[lSpec.row][lSpec.col]) {
-    totemFinale.hiddenTile = boardTiles[lSpec.row][lSpec.col];
+  if (lSpec && tilesGrid[lSpec.row] && tilesGrid[lSpec.row][lSpec.col]) {
+    totemFinale.hiddenTile = tilesGrid[lSpec.row][lSpec.col];
     totemFinale.hiddenTile.visible = false;
   }
   const halfOffset = (TILE_SIZE - 0.05) * 0.25;
@@ -10549,6 +11178,9 @@ function loadLevel(index) {
   const levels = getCurrentLevels();
   currentLevelIndex = ((index % levels.length) + levels.length) % levels.length;
   const lvl = levels[currentLevelIndex];
+  const isDualRoom = Array.isArray(lvl.rooms) && lvl.rooms.length === 2;
+  const roomA = isDualRoom ? lvl.rooms[0] : lvl;
+  const roomB = isDualRoom ? lvl.rooms[1] : null;
 
   while (levelEntitiesGroup.children.length > 0) {
     levelEntitiesGroup.remove(levelEntitiesGroup.children[0]);
@@ -10568,8 +11200,26 @@ function loadLevel(index) {
   hoveredMirror = null;
   renderer.domElement.style.cursor = 'default';
 
-  const eWorld = gridToWorld(lvl.emitter.col, lvl.emitter.row);
-  const solEmitterStep = dirToEmitterStep(lvl.emitter.dirX, lvl.emitter.dirZ);
+  // Reset dual-room state & second floating board visibility
+  dualRoomState.enabled = isDualRoom;
+  dualRoomState.activeRoom = 0;
+  dualRoomState.roomBUnlocked = false;
+  dualRoomState.roomBBeamActive = false;
+  dualRoomState.roomBEverIgnited = false;
+  dualRoomState.camX = 0;
+  dualRoomState.portalOutHoldTimer = 0;
+  dualRoomState.relayOut = null;
+  dualRoomState.relayIn = null;
+  dualRoomState.transition.active = false;
+  dualRoomState.transition.phase = 'idle';
+  dualRoomState.transition.elapsed = 0;
+  dualRoomState.transition.autoIgniteRoomB = false;
+  boardGroupB.visible = isDualRoom;
+  updateRoomSwitcherUI();
+  updateCameraPosition(0, 0);
+
+  const eWorld = gridToWorld(roomA.emitter.col, roomA.emitter.row, 0);
+  const solEmitterStep = dirToEmitterStep(roomA.emitter.dirX, roomA.emitter.dirZ);
   // World 1 & World 4 Levels 1-2 keep the emitter aligned for a smooth tutorial;
   // from L3 onward, deterministically offset by 90°/180°/270°
   const isTutorial = (currentWorldIndex === 0 || currentWorldIndex === 3) && currentLevelIndex < 2;
@@ -10598,20 +11248,24 @@ function loadLevel(index) {
 
   updateWallSpiderForLevel(currentWorldIndex, currentLevelIndex);
 
-  // Configure active lotuses from reusable pool (1 lotus for L1-11, 2+ for L12+)
-  const lotusSpecs = lvl.lotuses || [lvl.lotus];
+  // Configure active lotuses from reusable pool (roomB for dual-room levels, roomA otherwise)
+  const lotusOwner = isDualRoom ? roomB : roomA;
+  const lotusRoomIdx = isDualRoom ? 1 : 0;
+  const lotusSpecs = lotusOwner.lotuses || [lotusOwner.lotus];
   activeLotuses = [];
   for (let i = 0; i < lotusPool.length; i++) {
     const l = lotusPool[i];
     if (i < lotusSpecs.length) {
       const spec = lotusSpecs[i];
-      const wPos = gridToWorld(spec.col, spec.row);
+      const wPos = gridToWorld(spec.col, spec.row, lotusRoomIdx);
       l.x = wPos.x;
       l.z = wPos.z;
+      l.roomIndex = lotusRoomIdx;
       l.isLit = false;
       l.energy = 0;
       l.root.visible = true;
       l.root.position.set(wPos.x, 0, wPos.z);
+      l.root.scale.setScalar(1);
       l.shock.active = false;
       l.shock.mesh.visible = false;
       activeLotuses.push(l);
@@ -10629,37 +11283,68 @@ function loadLevel(index) {
   levelSolved = false;
 
   const introEntries = [
-    { obj: emitterGroup, order: lvl.emitter.col + lvl.emitter.row },
+    { obj: emitterGroup, order: roomA.emitter.col + roomA.emitter.row },
   ];
 
-  lvl.mirrors.forEach((cfg, i) => {
-    const m = createMirrorEntity(cfg, i);
+  (roomA.mirrors || []).forEach((cfg) => {
+    const m = createMirrorEntity(cfg, mirrors.length, 0);
     mirrors.push(m);
     introEntries.push({ obj: m.root, order: cfg.col + cfg.row });
   });
-  (lvl.obstacles || []).forEach((cfg) => {
-    const obsGroup = createObstaclePillar(cfg);
+  (roomA.obstacles || []).forEach((cfg) => {
+    const obsGroup = createObstaclePillar(cfg, 0);
     introEntries.push({ obj: obsGroup, order: cfg.col + cfg.row });
   });
-  (lvl.portals || []).forEach((cfg) => {
-    const pObj = createPortalEntity(cfg);
+  (roomA.portals || []).forEach((cfg) => {
+    const pObj = createPortalEntity(cfg, 0);
     introEntries.push({ obj: pObj.group, order: cfg.col + cfg.row });
   });
-  (lvl.splitters || []).forEach((cfg) => {
-    const sObj = createSplitterEntity(cfg);
+  (roomA.splitters || []).forEach((cfg) => {
+    const sObj = createSplitterEntity(cfg, 0);
     introEntries.push({ obj: sObj.group, order: cfg.col + cfg.row });
   });
-  (lvl.quartzes || []).forEach((cfg) => {
-    const qObj = createQuartzEntity(cfg);
+  (roomA.quartzes || []).forEach((cfg) => {
+    const qObj = createQuartzEntity(cfg, 0);
     introEntries.push({ obj: qObj.group, order: cfg.col + cfg.row });
   });
-  (lvl.pressurePlates || []).forEach((cfg) => {
-    const ppObj = createPressurePlateEntity(cfg);
+  (roomA.pressurePlates || []).forEach((cfg) => {
+    const ppObj = createPressurePlateEntity(cfg, 0);
     introEntries.push({ obj: ppObj.group, order: cfg.col + cfg.row });
   });
-  lotusSpecs.forEach((spec, i) => {
-    introEntries.push({ obj: activeLotuses[i].root, order: spec.col + spec.row + 1 });
-  });
+
+  if (isDualRoom) {
+    if (roomA.portalOut) {
+      const rOut = createRoomRelayEntity({ ...roomA.portalOut, type: 'portalOut' }, 0);
+      dualRoomState.relayOut = rOut;
+      introEntries.push({ obj: rOut.group, order: roomA.portalOut.col + roomA.portalOut.row + 1 });
+    }
+    if (roomB.portalIn) {
+      dualRoomState.relayIn = createRoomRelayEntity({ ...roomB.portalIn, type: 'portalIn' }, 1);
+    }
+    (roomB.mirrors || []).forEach((cfg) => {
+      const m = createMirrorEntity(cfg, mirrors.length, 1);
+      mirrors.push(m);
+    });
+    (roomB.obstacles || []).forEach((cfg) => {
+      createObstaclePillar(cfg, 1);
+    });
+    (roomB.portals || []).forEach((cfg) => {
+      createPortalEntity(cfg, 1);
+    });
+    (roomB.splitters || []).forEach((cfg) => {
+      createSplitterEntity(cfg, 1);
+    });
+    (roomB.quartzes || []).forEach((cfg) => {
+      createQuartzEntity(cfg, 1);
+    });
+    (roomB.pressurePlates || []).forEach((cfg) => {
+      createPressurePlateEntity(cfg, 1);
+    });
+  } else {
+    lotusSpecs.forEach((spec, i) => {
+      introEntries.push({ obj: activeLotuses[i].root, order: spec.col + spec.row + 1 });
+    });
+  }
 
   // Sort along board diagonal for a natural sweeping wave (~40ms stagger per piece)
   introEntries.sort((a, b) => a.order - b.order);
@@ -10702,6 +11387,19 @@ function resetCurrentLevel() {
   victoryTriggered = false;
   victoryHoldTimer = 0;
   setLevelSolved(false);
+  if (dualRoomState.enabled) {
+    dualRoomState.activeRoom = 0;
+    dualRoomState.roomBUnlocked = false;
+    dualRoomState.roomBBeamActive = false;
+    dualRoomState.roomBEverIgnited = false;
+    dualRoomState.camX = 0;
+    dualRoomState.portalOutHoldTimer = 0;
+    dualRoomState.transition.active = false;
+    dualRoomState.transition.phase = 'idle';
+    dualRoomState.transition.autoIgniteRoomB = false;
+    updateRoomSwitcherUI();
+    updateCameraPosition(0, 0);
+  }
   updateHUD();
 
   mirrors.forEach((m) => {
@@ -11531,9 +12229,21 @@ function updatePointer(event) {
 }
 
 function pickInteractable(event) {
+  if (dualRoomState.transition.active) return null;
   updatePointer(event);
   raycaster.setFromCamera(pointer, camera);
-  const targets = emitterHitMesh ? [...mirrorHitTargets, emitterHitMesh] : mirrorHitTargets;
+  let targets;
+  if (dualRoomState.enabled) {
+    targets = mirrorHitTargets.filter((mesh) => {
+      const m = mirrors[mesh.userData.mirrorIndex];
+      return m && m.roomIndex === dualRoomState.activeRoom;
+    });
+    if (dualRoomState.activeRoom === 0 && emitterHitMesh) {
+      targets.push(emitterHitMesh);
+    }
+  } else {
+    targets = emitterHitMesh ? [...mirrorHitTargets, emitterHitMesh] : mirrorHitTargets;
+  }
   const hits = raycaster.intersectObjects(targets, false);
   if (hits.length > 0) {
     const obj = hits[0].object;
@@ -11636,7 +12346,8 @@ window.addEventListener('resize', () => {
 /* ==========================================================================
    Initialize Scene & 60 FPS Main Animation Loop
    ========================================================================== */
-buildFloatingBoard();
+buildFloatingBoard(boardGroup, boardTiles, 512);
+buildFloatingBoard(boardGroupB, boardTilesB, 733);
 buildTempleBackdrop();
 buildSanctuaryDecor();
 buildHangingVinesAndFerns();
@@ -11759,6 +12470,44 @@ function animate() {
         : `${getCurrentWorld().name} accompli !`;
       nextBtn.textContent = isLastWorld ? 'Rejouer le Monde 1 ↺' : 'Monde suivant →';
       victoryPanel.hidden = false;
+    }
+  }
+
+  // 1b. Dual-room smooth camera travelling (glow -> 1.2s easeInOutCubic pan -> portalIn ignition)
+  if (dualRoomState.transition.active) {
+    const tr = dualRoomState.transition;
+    tr.elapsed += dt;
+    if (tr.phase === 'glow') {
+      if (tr.elapsed >= tr.glowDuration) {
+        tr.phase = 'pan';
+        tr.elapsed = 0;
+      }
+    } else if (tr.phase === 'pan') {
+      const pt = Math.min(tr.elapsed / tr.panDuration, 1);
+      const pe = easeInOutCubic(pt);
+      dualRoomState.camX = tr.fromX + (tr.toX - tr.fromX) * pe;
+      if (pt >= 1) {
+        dualRoomState.camX = tr.toX;
+        tr.active = false;
+        tr.phase = 'idle';
+        dualRoomState.activeRoom = tr.targetRoom;
+        updateRoomSwitcherUI();
+        if (tr.autoIgniteRoomB) {
+          tr.autoIgniteRoomB = false;
+          dualRoomState.roomBBeamActive = true;
+          dualRoomState.roomBEverIgnited = true;
+          laserDirty = true;
+          playQuartzChime(1);
+          triggerHaptic(25);
+          if (dualRoomState.relayIn) {
+            dualRoomState.relayIn.shock.active = true;
+            dualRoomState.relayIn.shock.progress = 0;
+            dualRoomState.relayIn.shock.mesh.visible = true;
+            dualRoomState.relayIn.shock.mesh.scale.setScalar(0.8);
+            dualRoomState.relayIn.shock.mat.opacity = 0.9;
+          }
+        }
+      }
     }
   }
 
@@ -11885,12 +12634,89 @@ function animate() {
     laserDirty = false;
   }
 
-  // 3b. Evaluate victory ONLY once all rotations are completely settled (snapped to 90° steps)
-  // and held stable for ~180 ms, requiring both all lotuses AND all quartz crystals if present
+  // 3b. Evaluate dual-room portalOut activation & level victory once all rotations are settled
   const allRotationsSettled = levelIntro.laserLit && !anyMirrorMoving && !emitterState.isAnimating;
+
+  if (dualRoomState.enabled && allRotationsSettled) {
+    const roomAQuartzesLit = quartzes.every((q) => q.roomIndex !== 0 || q.isLit);
+    const portalOutReady = Boolean(dualRoomState.relayOut && dualRoomState.relayOut.isLit && roomAQuartzesLit);
+
+    if (portalOutReady) {
+      if (!dualRoomState.roomBUnlocked) {
+        dualRoomState.portalOutHoldTimer += dt;
+        if (dualRoomState.portalOutHoldTimer >= 0.14) {
+          dualRoomState.roomBUnlocked = true;
+          dualRoomState.activeRoom = 1;
+          updateRoomSwitcherUI();
+          playPortalRelayChime();
+          if (dualRoomState.relayOut) {
+            dualRoomState.relayOut.shock.active = true;
+            dualRoomState.relayOut.shock.progress = 0;
+            dualRoomState.relayOut.shock.mesh.visible = true;
+            dualRoomState.relayOut.shock.mesh.scale.setScalar(0.8);
+            dualRoomState.relayOut.shock.mat.opacity = 0.92;
+          }
+          const tr = dualRoomState.transition;
+          tr.active = true;
+          tr.phase = 'glow';
+          tr.elapsed = 0;
+          tr.glowDuration = 0.35;
+          tr.panDuration = 1.2;
+          tr.fromX = dualRoomState.camX;
+          tr.toX = ROOM_B_OFFSET_X;
+          tr.targetRoom = 1;
+          tr.autoIgniteRoomB = true;
+        }
+      } else if (dualRoomState.roomBEverIgnited && !dualRoomState.roomBBeamActive) {
+        dualRoomState.roomBBeamActive = true;
+        laserDirty = true;
+      }
+    } else {
+      dualRoomState.portalOutHoldTimer = 0;
+      if (dualRoomState.roomBBeamActive) {
+        dualRoomState.roomBBeamActive = false;
+        laserDirty = true;
+      }
+    }
+  }
+
+  // Animate room relay statues (portalOut & portalIn)
+  if (dualRoomState.enabled) {
+    const relays = [dualRoomState.relayOut, dualRoomState.relayIn];
+    const rLerp = 1 - Math.exp(-6.5 * dt);
+    for (let ri = 0; ri < relays.length; ri++) {
+      const r = relays[ri];
+      if (!r) continue;
+      const targetE = r.isLit ? 1 : 0;
+      r.energy += (targetE - r.energy) * rLerp;
+      const re = r.energy;
+      const rPulse = Math.sin(elapsed * 4.6 + ri * 1.5) * 0.14;
+      r.crystal.rotation.y = elapsed * (1.2 + re * 2.2);
+      r.crystal.rotation.z = Math.sin(elapsed * 2.4 + ri) * 0.22;
+      r.coreMat.emissiveIntensity = 0.42 + re * (2.2 + rPulse);
+      r.haloMat.opacity = 0.28 + re * (0.62 + rPulse * 0.4);
+      const hs = 0.62 + re * (0.42 + rPulse * 0.2);
+      r.halo.scale.set(hs, hs, 1);
+      r.floorGlowMat.opacity = 0.22 + re * (0.55 + rPulse * 0.2);
+      if (r.shock.active) {
+        r.shock.progress += dt * 1.35;
+        if (r.shock.progress >= 1) {
+          r.shock.active = false;
+          r.shock.mesh.visible = false;
+        } else {
+          const sp = r.shock.progress;
+          const easeOut = 1 - Math.pow(1 - sp, 3);
+          r.shock.mesh.scale.setScalar(0.8 + easeOut * 5.2);
+          r.shock.mat.opacity = (1 - sp) * (1 - sp) * 0.92;
+        }
+      }
+    }
+  }
+
   const allLotusesLit = activeLotuses.length > 0 && activeLotuses.every((l) => l.isLit);
   const allQuartzesLit = quartzes.length === 0 || quartzes.every((q) => q.isLit);
-  if (allRotationsSettled && allLotusesLit && allQuartzesLit) {
+  const roomChainReady = !dualRoomState.enabled || dualRoomState.roomBBeamActive;
+  if (allRotationsSettled && roomChainReady && allLotusesLit && allQuartzesLit) {
     victoryHoldTimer += dt;
     if (victoryHoldTimer >= 0.18) {
       setLevelSolved(true);
@@ -11994,8 +12820,9 @@ function animate() {
       }
     }
 
-    quartzSynergyEnergy += ((allQuartzesLit ? 1 : 0) - quartzSynergyEnergy) * (1 - Math.exp(-4.5 * dt));
-    if (quartzSynergyEnergy > 0.02 && quartzes.length === 3) {
+    const sameRoomTriad = quartzes.length === 3 && quartzes.every((q) => q.roomIndex === quartzes[0].roomIndex);
+    quartzSynergyEnergy += ((allQuartzesLit && sameRoomTriad ? 1 : 0) - quartzSynergyEnergy) * (1 - Math.exp(-4.5 * dt));
+    if (quartzSynergyEnergy > 0.02 && sameRoomTriad) {
       const synPulse = 0.72 + Math.sin(elapsed * 6.5) * 0.22;
       quartzArcMat.opacity = quartzSynergyEnergy * 0.75 * synPulse;
       const arcY = 0.38;
